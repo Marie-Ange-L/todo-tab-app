@@ -5,10 +5,7 @@ import { t } from "../i18n.js";
 const quoteTextEl = document.querySelector(".quote-text");
 const quoteAuthorEl = document.querySelector(".quote-author");
 
-export async function initQuote() {
-	quoteTextEl.textContent = t("quote.loading");
-	quoteAuthorEl.textContent = t("quote.author");
-
+async function loadQuote() {
 	try {
 		const response = await fetch("quotes.json");
 		if (!response.ok) {
@@ -22,4 +19,10 @@ export async function initQuote() {
 	} catch (error) {
 		console.error("Error fetching quotes", error);
 	}
+}
+
+export function initQuote() {
+	quoteTextEl.textContent = t("quote.loading");
+	quoteAuthorEl.textContent = t("quote.author");
+	loadQuote(); // not awaited: the page is shown without waiting for the network
 }

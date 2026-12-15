@@ -17,6 +17,27 @@
 			href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;700&family=Archivo+Black&family=Dosis&family=Pacifico&display=swap"
 		/>
 		<link rel="stylesheet" href="style.css" />
+		<script>
+			// Hides the page until js/main.js has translated it and shown the saved
+			// data, so the empty English HTML never flashes. Shown anyway after 3 s
+			// in case a script fails. Added by JS, so a page without JS isn't hidden.
+			document.documentElement.classList.add("loading");
+			setTimeout(() => document.documentElement.classList.remove("loading"), 3000);
+		</script>
+		<!-- Downloads every module at once instead of one level of imports after
+		     another, so the page shows up sooner. A new module goes in this list too. -->
+		<link rel="modulepreload" href="js/main.js" />
+		<link rel="modulepreload" href="js/storage.js" />
+		<link rel="modulepreload" href="js/i18n.js" />
+		<link rel="modulepreload" href="js/blocks/name.js" />
+		<link rel="modulepreload" href="js/blocks/day-info.js" />
+		<link rel="modulepreload" href="js/blocks/todo.js" />
+		<link rel="modulepreload" href="js/blocks/quote.js" />
+		<link rel="modulepreload" href="js/blocks/tracker.js" />
+		<link rel="modulepreload" href="js/blocks/notes.js" />
+		<link rel="modulepreload" href="js/blocks/unsplash.js" />
+		<link rel="modulepreload" href="js/blocks/about-modal.js" />
+		<link rel="modulepreload" href="js/blocks/language-switch.js" />
 		<title>Todo Tab App</title>
 	</head>
 	<body>

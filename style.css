@@ -34,6 +34,12 @@
 	display: none !important;
 }
 
+/* Content hidden while the page loads (see the script in index.html head);
+   the background stays visible. */
+.loading body {
+	visibility: hidden;
+}
+
 body {
 	display: flex;
 	flex-direction: column;

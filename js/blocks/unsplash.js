@@ -27,10 +27,7 @@ function renderCredit() {
 	authorEl.replaceChildren(`${t("image.credit", { author: photo.author })} `, link);
 }
 
-export async function initUnsplash() {
-	imageEl.alt = t("image.alt");
-	onLanguageChange(renderCredit);
-
+async function loadImage() {
 	try {
 		const keyword = KEYWORDS[Math.floor(Math.random() * KEYWORDS.length)];
 		const response = await fetch(
@@ -52,4 +49,10 @@ export async function initUnsplash() {
 	} catch (error) {
 		console.error("Error fetching random image:", error);
 	}
+}
+
+export function initUnsplash() {
+	imageEl.alt = t("image.alt");
+	onLanguageChange(renderCredit);
+	loadImage(); // not awaited: the page is shown without waiting for the network
 }
