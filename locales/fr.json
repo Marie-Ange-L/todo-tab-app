@@ -59,7 +59,17 @@
 	},
 	"todo": {
 		"title": "Todo aujourd’hui",
-		"confirmDelete": "Supprimer cette tâche\u00a0?"
+		"placeholder": "Ajouter une tâche…",
+		"newTask": "Nouvelle tâche",
+		"add": "Ajouter la tâche",
+		"edit": "Modifier",
+		"editTask": "Modifier «\u00a0{task}\u00a0»",
+		"editField": "Texte de la tâche",
+		"delete": "Supprimer",
+		"deleteTask": "Supprimer «\u00a0{task}\u00a0»",
+		"deleted": "Tâche supprimée",
+		"undo": "Annuler",
+		"restored": "Tâche restaurée"
 	},
 	"quote": {
 		"loading": "Chargement de la citation…",

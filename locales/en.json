@@ -59,7 +59,17 @@
 	},
 	"todo": {
 		"title": "Todo Today",
-		"confirmDelete": "Are you sure you want to delete this task?"
+		"placeholder": "Add a task…",
+		"newTask": "New task",
+		"add": "Add the task",
+		"edit": "Edit",
+		"editTask": "Edit “{task}”",
+		"editField": "Task text",
+		"delete": "Delete",
+		"deleteTask": "Delete “{task}”",
+		"deleted": "Task deleted",
+		"undo": "Undo",
+		"restored": "Task restored"
 	},
 	"quote": {
 		"loading": "Loading quote...",

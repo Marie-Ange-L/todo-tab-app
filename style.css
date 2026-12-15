@@ -336,25 +336,154 @@ h2 {
 	overflow-y: auto;
 }
 
-.todo-list ul {
-	list-style-type: none;
+.todo-items {
 	margin: 0;
 	padding: 0;
+	list-style: none;
 	font-size: 13px;
+	line-height: 18px;
 }
 
-.todo-list li {
-	padding: 20px;
+/* A task: check, text, then the edit and delete buttons. */
+.todo-item {
+	display: flex;
+	align-items: center;
+	padding: 0 8px 0 20px;
 	border-bottom: 1px solid rgba(var(--text-color), 0.25);
-	line-height: 18px;
+	background-color: var(--background-color);
+}
+
+.todo-item.is-done {
+	background-color: color-mix(in srgb, rgb(var(--text-color)) 5%, var(--background-color));
+}
+
+/* Round check, filled with a white check mark once the task is done. */
+.todo-check {
+	flex: none;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	border: 1.5px solid rgba(var(--todo-color));
+	border-radius: 50%;
+	background: center / 12px no-repeat;
+	appearance: none;
+	cursor: pointer;
+}
+
+.todo-check:checked {
+	background-color: rgba(var(--todo-color));
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5 5 9l4.5-5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Hovering a task to do previews the check mark. */
+@media (hover: hover) {
+	.todo-item:has(.todo-check:hover, .todo-text:hover) .todo-check:not(:checked) {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5 5 9l4.5-5.5' fill='none' stroke='%23ffc65c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	}
+}
+
+.todo-check:focus-visible {
+	outline: 2px solid rgba(var(--text-color));
+	outline-offset: 2px;
+}
+
+/* Clicking the text checks the task too. Its padding sets the row height. */
+.todo-text {
+	flex: 1;
+	min-width: 0;
+	padding: 20px 12px;
 	overflow-wrap: anywhere;
 	cursor: pointer;
 }
 
-.todo-list li.done {
-	background-color: rgba(var(--text-color), 0.05);
+.is-done .todo-text {
 	color: rgba(var(--text-color), 0.25);
 	text-decoration: line-through;
+}
+
+/* Replaces the text while editing it, at the same place and height
+   (js/blocks/todo.js grows it with the text). */
+.todo-editor {
+	flex: 1;
+	min-width: 0;
+	margin: 14px 6px;
+	padding: 5px;
+	border: 1px solid rgba(var(--todo-color));
+	border-radius: 4px;
+	outline: none;
+	background-color: #fff;
+	color: inherit;
+	font: inherit;
+	overflow: hidden;
+	resize: none;
+}
+
+.todo-action {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: none;
+	color: rgba(var(--text-color), 0.4);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.todo-action:is(:hover, :focus-visible) {
+	background-color: rgba(var(--todo-color), 0.3);
+	color: rgba(var(--text-color));
+}
+
+/* With a mouse, the buttons show up on hover or keyboard focus only. Touch
+   screens have no hover, so they always show them. */
+@media (hover: hover) {
+	.todo-item:not(:hover, :focus-within) .todo-action {
+		opacity: 0;
+	}
+}
+
+/* Undo toast, between the list and the add form: it pushes the list up
+   rather than cover its last task. */
+.todo-toast {
+	flex-shrink: 0;
+	margin: 8px 12px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 6px 6px 6px 14px;
+	border-radius: 8px;
+	background-color: rgba(var(--text-color));
+	color: var(--background-color);
+	font-size: 13px;
+	box-shadow: 0 4px 12px rgba(var(--text-color), 0.3);
+	animation: todo-toast-in 0.15s ease-out;
+}
+
+@keyframes todo-toast-in {
+	from {
+		opacity: 0;
+		translate: 0 8px;
+	}
+}
+
+.todo-undo {
+	padding: 6px 10px;
+	border: none;
+	border-radius: 4px;
+	background: none;
+	color: rgba(var(--todo-color));
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.todo-undo:is(:hover, :focus-visible) {
+	background-color: rgba(255, 255, 255, 0.12);
 }
 
 .todo-add {
@@ -951,9 +1080,16 @@ footer .social-links a:is(:hover, :focus-visible) i {
 /* Touch devices: iOS zooms into fields whose text is smaller than 16px. */
 @media (pointer: coarse) {
 	.todo-add input,
+	.todo-editor,
 	.notes-container textarea,
 	.shortcut-field input {
 		font-size: 16px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.todo-toast {
+		animation: none;
 	}
 }
 
