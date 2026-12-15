@@ -34,6 +34,16 @@
 	display: none !important;
 }
 
+/* Read by screen readers, not shown. */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 /* Content hidden while the page loads (see the script in index.html head);
    the background stays visible. */
 .loading body {
@@ -181,8 +191,8 @@ h2 {
 	gap: 12px var(--gap);
 }
 
-/* The title keeps its own column next to the tools; script.js shrinks it
-   to one line (min-width: 0 lets it be narrower than its text to measure). */
+/* The title keeps its own column next to the tools; js/blocks/name.js shrinks
+   it to one line (min-width: 0 lets it be narrower than its text to measure). */
 .header h1 {
 	flex: 1 1 20rem;
 	min-width: 0;
@@ -205,40 +215,78 @@ h2 {
 	margin: 0;
 }
 
-.useful-icons {
+/* Shortcuts: 2×2 links. On hover, each slot takes the color of a block. */
+.shortcuts {
+	position: relative;
+}
+
+.shortcuts-grid {
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
 	gap: 4px;
 	padding: 6px;
 }
 
-.useful-icons a {
+.shortcut {
 	display: grid;
 	place-items: center;
 	width: 36px;
 	height: 36px;
-	text-decoration: none;
-}
-
-.useful-icons i {
+	padding: 0;
+	border: none;
+	background: none;
 	color: rgba(var(--text-color));
 	font-size: 20px;
+	text-decoration: none;
+	cursor: pointer;
 }
 
-.useful-icons a:is(:hover, :focus-visible) i.fa-calendar-days {
-	color: rgba(var(--todo-color));
+.shortcut:nth-child(1) {
+	--slot-color: rgba(var(--todo-color));
 }
 
-.useful-icons a:is(:hover, :focus-visible) i.fa-envelope {
-	color: rgba(var(--notes-color));
+.shortcut:nth-child(2) {
+	--slot-color: rgba(var(--notes-color));
 }
 
-.useful-icons a:is(:hover, :focus-visible) i.fa-google-drive {
-	color: rgba(var(--daily-color));
+.shortcut:nth-child(3) {
+	--slot-color: rgba(var(--daily-color));
 }
 
-.useful-icons a:is(:hover, :focus-visible) i.fa-stopwatch {
-	color: #038fce;
+.shortcut:nth-child(4) {
+	--slot-color: #038fce;
+}
+
+.shortcut:is(:hover, :focus-visible) {
+	color: var(--slot-color);
+}
+
+.shortcut-empty {
+	color: rgba(var(--text-color), 0.3);
+	font-size: 14px;
+}
+
+/* Pencil on the corner of the block, like the one next to the name. */
+.shortcuts-edit {
+	position: absolute;
+	top: -9px;
+	right: -9px;
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 1px solid rgba(var(--text-color));
+	border-radius: 50%;
+	background-color: var(--background-color);
+	color: rgba(var(--text-color), 0.5);
+	font-size: 10px;
+	cursor: pointer;
+}
+
+.shortcuts-edit:is(:hover, :focus-visible) {
+	background-color: rgba(var(--main-color));
+	color: rgba(var(--text-color));
 }
 
 /* Cards
@@ -721,13 +769,190 @@ footer .social-links a:is(:hover, :focus-visible) i {
 	color: rgba(var(--text-color), 0.75);
 }
 
+/* Dialogs (native <dialog>: Escape closes it, the page behind is inert)
+   ========================================================================== */
+
+.dialog {
+	width: min(600px, calc(100% - 2 * var(--page-padding)));
+	max-height: calc(100% - 2 * var(--page-padding));
+	padding: 20px;
+	border: 1px solid rgba(var(--text-color));
+	border-radius: var(--radius);
+	background-color: var(--background-color);
+	box-shadow: var(--shadow);
+	color: rgba(var(--text-color));
+}
+
+.dialog::backdrop {
+	background-color: rgba(var(--text-color), 0.6);
+}
+
+.dialog-hint {
+	margin: 4px 0 0;
+	color: rgba(var(--text-color), 0.7);
+}
+
+.dialog-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: flex-end;
+}
+
+.dialog-button {
+	min-height: 36px;
+	padding: 0 16px;
+	border: 1px solid rgba(var(--text-color));
+	border-radius: 8px;
+	background-color: #fff;
+	color: rgba(var(--text-color));
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.dialog-button:hover {
+	background-color: rgba(var(--main-color), 0.5);
+}
+
+.dialog-button-main {
+	background-color: rgba(var(--text-color));
+	color: var(--background-color);
+}
+
+.dialog-button-main:hover {
+	background-color: rgba(var(--text-color), 0.85);
+}
+
+/* Secondary action, on the left. */
+.dialog-button-quiet {
+	margin-right: auto;
+	padding: 0 4px;
+	border-color: transparent;
+	background: none;
+	font-weight: 400;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.dialog-button-quiet:hover {
+	background: none;
+	color: rgba(var(--text-color), 0.7);
+}
+
+/* Shortcuts form: one row per slot, icon + name + address. On phones the
+   address goes under the name. */
+.shortcut-rows {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin: 16px 0 20px;
+}
+
+.shortcut-row {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: end;
+	gap: 8px 10px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: none;
+}
+
+.shortcut-field-url {
+	grid-column: 1 / -1;
+}
+
+.shortcut-icon-button {
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 1px solid rgba(var(--text-color), 0.3);
+	border-radius: 8px;
+	background-color: #fff;
+	color: rgba(var(--text-color));
+	font-size: 18px;
+	cursor: pointer;
+}
+
+.shortcut-icon-button:hover,
+.shortcut-icon-button[aria-expanded="true"] {
+	border-color: rgba(var(--text-color));
+	background-color: rgba(var(--main-color), 0.5);
+}
+
+.shortcut-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	font-size: 12px;
+	color: rgba(var(--text-color), 0.7);
+}
+
+.shortcut-field input {
+	height: 40px;
+	padding: 0 10px;
+	border: 1px solid rgba(var(--text-color), 0.3);
+	border-radius: 8px;
+	background-color: #fff;
+	color: rgba(var(--text-color));
+	font: inherit;
+	font-size: 14px;
+}
+
+.shortcut-field input:focus {
+	border-color: rgba(var(--text-color));
+	outline: 2px solid rgba(var(--main-color));
+}
+
+/* Only set when saving with an invalid address. */
+.shortcut-field input:invalid {
+	border-color: rgba(var(--notes-color));
+}
+
+.icon-picker {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+	gap: 4px;
+	max-height: 170px;
+	overflow-y: auto;
+	padding: 8px;
+	border: 1px solid rgba(var(--text-color), 0.3);
+	border-radius: 8px;
+	background-color: #fff;
+}
+
+.icon-choice {
+	height: 36px;
+	padding: 0;
+	border: none;
+	border-radius: 6px;
+	background: none;
+	color: rgba(var(--text-color));
+	font-size: 18px;
+	cursor: pointer;
+}
+
+.icon-choice:is(:hover, :focus-visible) {
+	background-color: rgba(var(--main-color), 0.5);
+}
+
+.icon-choice[aria-pressed="true"] {
+	background-color: rgba(var(--main-color));
+	box-shadow: inset 0 0 0 1px rgba(var(--text-color));
+}
+
 /* Responsive
    ========================================================================== */
 
 /* Touch devices: iOS zooms into fields whose text is smaller than 16px. */
 @media (pointer: coarse) {
 	.todo-add input,
-	.notes-container textarea {
+	.notes-container textarea,
+	.shortcut-field input {
 		font-size: 16px;
 	}
 }
@@ -741,6 +966,14 @@ footer .social-links a:is(:hover, :focus-visible) i {
 	.day-info {
 		font-size: 16px;
 		text-align: right;
+	}
+
+	.shortcut-row {
+		grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.6fr);
+	}
+
+	.shortcut-field-url {
+		grid-column: auto;
 	}
 
 	.main {
