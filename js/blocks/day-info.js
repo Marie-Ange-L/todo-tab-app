@@ -1,6 +1,7 @@
 // Date, time and day of the week in the header, plus the year in the footer.
 
 import { t, getLocale, onLanguageChange } from "../i18n.js";
+import { onMinuteChange } from "../clock.js";
 
 // Indexed like Date.getDay(): Sunday first.
 const DAY_SMILEYS = [
@@ -45,6 +46,6 @@ function render() {
 
 export function initDayInfo() {
 	render();
-	setInterval(render, 1000);
+	onMinuteChange(render);
 	onLanguageChange(render);
 }
