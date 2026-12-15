@@ -52,23 +52,33 @@ export function onLanguageChange(listener) {
 	listeners.add(listener);
 }
 
-function translatePage() {
-	document.documentElement.lang = language;
+// Translates the marked elements inside root (and root itself). Modules call
+// it for elements they create from a <template>.
+export function translate(root) {
+	const marked = (selector) => [
+		...(root.matches?.(selector) ? [root] : []),
+		...root.querySelectorAll(selector),
+	];
 
-	document.querySelectorAll("[data-i18n]").forEach((element) => {
+	marked("[data-i18n]").forEach((element) => {
 		element.textContent = t(element.dataset.i18n);
 	});
 
-	document.querySelectorAll("[data-i18n-attr]").forEach((element) => {
+	marked("[data-i18n-attr]").forEach((element) => {
 		for (const pair of element.dataset.i18nAttr.split(",")) {
 			const [attribute, key] = pair.split(":").map((part) => part.trim());
 			element.setAttribute(attribute, t(key));
 		}
 	});
 
-	document.querySelectorAll("[data-lang]").forEach((element) => {
+	marked("[data-lang]").forEach((element) => {
 		element.hidden = element.dataset.lang !== language;
 	});
+}
+
+function translatePage() {
+	document.documentElement.lang = language;
+	translate(document);
 }
 
 export async function initI18n() {
