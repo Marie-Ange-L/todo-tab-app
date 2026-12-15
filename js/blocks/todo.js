@@ -1,8 +1,10 @@
-// Todo list: check a task, edit it in place, or delete it (with a few seconds
-// to undo). Done tasks go below the others, where they can be cleared at once.
+// Todo list: check a task, edit it in place, drag it to reorder, or delete it
+// (with a few seconds to undo). Done tasks go below the others, where they
+// can be cleared at once.
 
 import { load, save } from "../storage.js";
 import { t, onLanguageChange } from "../i18n.js";
+import { makeSortable } from "../sortable.js";
 
 const listBox = document.getElementById("todo_list");
 const pendingList = document.getElementById("todo_pending");
@@ -86,6 +88,7 @@ function labelButtons(li, text) {
 	for (const [selector, key] of [
 		[".todo-edit", "edit"],
 		[".todo-delete", "delete"],
+		[".todo-handle", "move"],
 	]) {
 		const button = li.querySelector(selector);
 		button.title = t(`todo.${key}`);
@@ -217,6 +220,20 @@ function editItem(li) {
 	editor.setSelectionRange(editor.value.length, editor.value.length);
 }
 
+// Dropped (or moved with the arrow keys) inside its group: from and to are
+// indexes in that group.
+function moveItem(list, from, to) {
+	const start = list === doneList ? pendingList.children.length : 0;
+	const hadFocus = list.contains(document.activeElement);
+
+	const [item] = todos.splice(start + from, 1);
+	todos.splice(start + to, 0, item);
+	persist();
+	render();
+	if (hadFocus) elementOf(item).querySelector(".todo-handle").focus();
+	announce(t("todo.moved", { position: to + 1, total: list.children.length }));
+}
+
 function deleteItem(li) {
 	const item = itemOf(li);
 	const index = todos.indexOf(item);
@@ -310,6 +327,13 @@ export async function initTodo() {
 
 	form.addEventListener("submit", addItem);
 	clearButton.addEventListener("click", clearDone);
+
+	for (const list of [pendingList, doneList]) {
+		makeSortable(list, {
+			handle: ".todo-handle",
+			onMove: (from, to) => moveItem(list, from, to),
+		});
+	}
 
 	listBox.addEventListener("change", (event) => {
 		if (event.target.matches(".todo-check")) toggleItem(event.target);

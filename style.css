@@ -446,6 +446,35 @@ h2 {
 	color: rgba(var(--text-color));
 }
 
+/* Drag handle (js/sortable.js). touch-action: a finger on it drags the task
+   instead of scrolling the page. */
+.todo-handle {
+	cursor: grab;
+	touch-action: none;
+}
+
+/* While dragging: the other tasks slide to make room, the dragged one floats
+   above them. */
+.is-sorting {
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.is-sorting > * {
+	transition: translate 0.15s ease;
+}
+
+.is-sorting > .is-dragged {
+	position: relative;
+	z-index: 1;
+	box-shadow: 0 6px 16px rgba(var(--text-color), 0.25);
+	transition: none;
+}
+
+.is-dragged .todo-handle {
+	cursor: grabbing;
+}
+
 /* With a mouse, the buttons show up on hover or keyboard focus only. Touch
    screens have no hover, so they always show them. */
 @media (hover: hover) {
@@ -1134,6 +1163,10 @@ footer .social-links a:is(:hover, :focus-visible) i {
 @media (prefers-reduced-motion: reduce) {
 	.todo-toast {
 		animation: none;
+	}
+
+	.is-sorting > * {
+		transition: none;
 	}
 }
 

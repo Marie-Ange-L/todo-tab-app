@@ -35,6 +35,7 @@
 		<link rel="modulepreload" href="js/storage.js" />
 		<link rel="modulepreload" href="js/i18n.js" />
 		<link rel="modulepreload" href="js/clock.js" />
+		<link rel="modulepreload" href="js/sortable.js" />
 		<link rel="modulepreload" href="js/blocks/name.js" />
 		<link rel="modulepreload" href="js/blocks/day-info.js" />
 		<link rel="modulepreload" href="js/blocks/shortcuts.js" />
@@ -225,6 +226,9 @@
 							<button class="todo-action todo-delete" type="button">
 								<i class="fa-solid fa-trash-can" aria-hidden="true"></i>
 							</button>
+							<button class="todo-action todo-handle" type="button">
+								<i class="fa-solid fa-grip-vertical" aria-hidden="true"></i>
+							</button>
 						</li>
 					</template>
 				</div>
@@ -409,8 +413,8 @@
 					<small data-lang="en"
 						>This app is responsive and adapts to desktop, tablet and mobile
 						screens. In the Todo list, click a task to mark it done. The
-						buttons at the end of each task (shown on hover on a computer) edit
-						or delete it. Please note that your data is stored
+						buttons at the end of each task (shown on hover on a computer) edit,
+						delete or move it. Please note that your data is stored
 						locally in the browser of the device you are currently using. It
 						won't be accessible on another device.</small
 					>
@@ -418,7 +422,8 @@
 						>L’app est responsive et s’adapte aux écrans d’ordinateur, de
 						tablette et de mobile. Dans la liste de tâches, clique sur une tâche
 						pour la cocher. Les boutons au bout de chaque tâche (visibles au
-						survol sur ordinateur) servent à la modifier ou la supprimer. Tes
+						survol sur ordinateur) servent à la modifier, la supprimer ou la
+						déplacer. Tes
 						données sont enregistrées
 						localement dans le navigateur de l’appareil que tu utilises&nbsp;:
 						elles ne seront pas accessibles sur un autre appareil.</small
