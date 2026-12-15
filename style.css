@@ -1,115 +1,55 @@
-@import url(https://fonts.googleapis.com/css?family=Archivo:wght@300;400;700&display=swap);
-@import url(https://fonts.googleapis.com/css?family=Archivo+Black:regular&display=swap);
-@import url(https://fonts.googleapis.com/css?family=Pacifico:regular&display=swap);
-@import url(https://fonts.googleapis.com/css?family=Dosis:regular&display=swap);
+/* ==========================================================================
+   Todo Tab App: styles (mobile-first)
+
+   Layout breakpoints:
+   - base      one column (phones)
+   - 600px     two columns (large phones in landscape, tablets)
+   - 1200px    four columns, dashboard fills the viewport height (desktop)
+   ========================================================================== */
 
 :root {
-	--main-color: 232, 212, 231; /*  #e8d4e7 */
-	--todo-color: 255, 198, 92; /* #FFC65C */
+	--main-color: 232, 212, 231; /* #e8d4e7 */
+	--todo-color: 255, 198, 92; /* #ffc65c */
 	--daily-color: 50, 174, 160; /* #32aea0 */
 	--notes-color: 232, 113, 82; /* #e87152 */
 	--text-color: 47, 51, 51; /* #2f3333 */
 	--background-color: #f8f8f8;
+
+	--max-width: 1440px;
+	--page-padding: clamp(12px, 2vw, 24px);
+	--gap: clamp(16px, 2vw, 24px);
+	--radius: 16px;
+	--shadow: 4px 4px 0 rgba(var(--text-color));
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	min-height: 100dvh;
+	margin: 0;
 	background-color: rgba(var(--main-color), 0.3);
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 4 4'%3E%3Cpath fill='%23e8d4e7' fill-opacity='0.4' d='M1 3h1v1H1V3zm2-2h1v1H3V1z'%3E%3C/path%3E%3C/svg%3E");
 	font-family: "Archivo", sans-serif;
 	font-weight: 300;
 	font-size: 14px;
 	color: rgba(var(--text-color));
-	margin: 0;
-}
-
-.dashboard {
-	max-width: 1440px;
-	margin: 0 auto;
-}
-
-.header {
-	display: flex;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	max-width: 1440px;
-	padding: 0 15px;
-}
-
-.header-tools {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 30px;
-}
-
-.useful-icons {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 15px;
-	justify-content: center;
-	align-items: center;
-	padding: 10px;
-}
-
-.useful-icons i {
-	color: rgba(var(--text-color));
-	font-size: 20px;
-}
-
-.useful-icons a:hover i.fa-calendar-days {
-	color: rgba(var(--todo-color));
-}
-
-.useful-icons a:hover i.fa-envelope {
-	color: rgba(var(--notes-color));
-}
-
-.useful-icons a:hover i.fa-google-drive {
-	color: rgba(var(--daily-color));
-}
-
-.useful-icons a:hover i.fa-stopwatch {
-	color: #038fce;
-}
-
-.day-info {
-	text-align: right;
-	font-size: 16px;
-	font-weight: 300;
-	line-height: 22px;
-}
-
-.main {
-	display: flex;
-	flex-wrap: wrap;
-	position: relative;
-	justify-content: space-between;
-	margin: 0 15px;
-}
-
-.left-container {
-	width: 35%;
-	height: 585px;
-	min-width: 470px;
-	margin: 15px 15px 15px 0;
-}
-
-.right-container {
-	width: 65%;
-	height: 585px;
-	margin: 15px 0;
-	max-width: 860px;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
 }
 
 h1 {
-	font-family: "Archivo Black", sans-serif;
-	color: rgba(var(--main-color));
-	font-size: 80px;
 	margin: 0;
+	font-family: "Archivo Black", sans-serif;
+	font-size: clamp(36px, 4vw + 20px, 80px);
+	line-height: 1.15;
+	color: rgba(var(--main-color));
 	text-shadow: 4px 4px 0 rgba(var(--text-color));
+	overflow-wrap: anywhere;
 }
 
 h1 span:hover {
@@ -117,26 +57,138 @@ h1 span:hover {
 }
 
 h2 {
+	margin: 0;
 	font-family: "Pacifico", cursive;
 	font-weight: 500;
-	margin: 0;
-	font-size: 32px;
+	font-size: clamp(26px, 1vw + 20px, 32px);
 }
 
+/* Page layout
+   ========================================================================== */
+
+.dashboard {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap);
+	width: 100%;
+	max-width: var(--max-width);
+	margin: 0 auto;
+	padding: 12px var(--page-padding) calc(var(--page-padding) + 4px);
+}
+
+.main {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas:
+		"todo"
+		"quote"
+		"tracker"
+		"notes"
+		"image";
+	gap: var(--gap);
+}
+
+.todo-container {
+	grid-area: todo;
+}
+
+.quote-container {
+	grid-area: quote;
+}
+
+.daily-tracker-container {
+	grid-area: tracker;
+}
+
+.notes-container {
+	grid-area: notes;
+}
+
+.unsplash-image-container {
+	grid-area: image;
+}
+
+/* Header
+   ========================================================================== */
+
+.header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px var(--gap);
+}
+
+.header-tools {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--gap);
+	width: 100%;
+}
+
+.day-info {
+	font-size: 14px;
+	line-height: 22px;
+}
+
+.day-info p {
+	margin: 0;
+}
+
+.useful-icons {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 4px;
+	padding: 6px;
+}
+
+.useful-icons a {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	text-decoration: none;
+}
+
+.useful-icons i {
+	color: rgba(var(--text-color));
+	font-size: 20px;
+}
+
+.useful-icons a:is(:hover, :focus-visible) i.fa-calendar-days {
+	color: rgba(var(--todo-color));
+}
+
+.useful-icons a:is(:hover, :focus-visible) i.fa-envelope {
+	color: rgba(var(--notes-color));
+}
+
+.useful-icons a:is(:hover, :focus-visible) i.fa-google-drive {
+	color: rgba(var(--daily-color));
+}
+
+.useful-icons a:is(:hover, :focus-visible) i.fa-stopwatch {
+	color: #038fce;
+}
+
+/* Cards
+   ========================================================================== */
+
 .container {
-	border: rgba(var(--text-color)) solid 1px;
-	border-radius: 16px;
-	box-shadow: 4px 4px 0 rgba(var(--text-color));
-	background-color: #f8f8f8;
+	border: 1px solid rgba(var(--text-color));
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	background-color: var(--background-color);
 }
 
 .container .heading {
-	background-color: rgb(255, 0, 0, 0.3);
-	border-top-left-radius: 16px;
-	border-top-right-radius: 16px;
 	position: relative;
+	flex-shrink: 0;
 	width: 100%;
 	height: 50px;
+	border-radius: var(--radius) var(--radius) 0 0;
 }
 
 .container .heading h2 {
@@ -145,9 +197,13 @@ h2 {
 	left: 18px;
 }
 
+/* Todo list
+   ========================================================================== */
+
 .todo-container {
-	height: 585px;
-	position: relative;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
 }
 
 .todo-container .heading {
@@ -156,121 +212,118 @@ h2 {
 }
 
 .todo-list {
-	height: 475px;
+	flex: 1;
+	min-height: 120px;
 	overflow-y: auto;
 }
 
-.todo-container .todo-list ul {
+.todo-list ul {
 	list-style-type: none;
 	margin: 0;
 	padding: 0;
 	font-size: 13px;
 }
 
-.todo-container .todo-list li {
+.todo-list li {
 	padding: 20px;
 	border-bottom: 1px solid rgba(var(--text-color), 0.25);
 	line-height: 18px;
-}
-
-.todo-container .todo-list li:hover {
+	overflow-wrap: anywhere;
 	cursor: pointer;
 }
 
-.todo-container .todo-list li.done {
+.todo-list li.done {
 	background-color: rgba(var(--text-color), 0.05);
 	color: rgba(var(--text-color), 0.25);
 	text-decoration: line-through;
 }
 
-.todo-container .todo-add {
-	background-color: rgba(var(--text-color), 0.05);
-	position: absolute;
-	bottom: 0px;
-	height: 60px;
-	width: 100%;
+.todo-add {
 	display: flex;
-	justify-content: center;
 	align-items: center;
+	gap: 10px;
+	flex-shrink: 0;
+	min-height: 60px;
+	padding: 12px 16px;
+	background-color: rgba(var(--text-color), 0.05);
 }
 
-.todo-container .todo-add input {
-	height: 30px;
+.todo-add input {
+	flex: 1;
+	min-width: 0;
+	height: 34px;
+	padding: 0 8px;
 	border: 1px solid rgba(var(--todo-color));
 	border-radius: 4px;
-	width: 70%;
-	margin-right: 10px;
 	color: rgba(var(--text-color));
-	padding: 0 5px;
+	font: inherit;
 }
 
-.todo-container .todo-add input:focus {
+.todo-add input:focus {
 	outline: none;
 }
 
-.todo-container .todo-add button {
-	background-color: rgba(var(--todo-color));
-	height: 30px;
-	width: 30px;
-	border-radius: 4px;
+.todo-add button {
+	flex: none;
+	width: 34px;
+	height: 34px;
 	border: none;
-	color: #f8f8f8;
+	border-radius: 4px;
+	background-color: rgba(var(--todo-color));
+	color: var(--background-color);
+	cursor: pointer;
 }
 
-.todo-container .todo-add button:hover {
-	cursor: pointer;
+.todo-add button:hover {
 	scale: 0.95;
 }
 
+/* Quote
+   ========================================================================== */
+
 .quote-container {
-	min-height: 110px;
-	padding: 20px;
 	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 8px;
+	padding: 16px 20px;
 	overflow: hidden;
 }
 
+/* Scales with the text's side margin so the icon never overlaps the quote. */
 .quote-container .quote-icon {
-	color: rgba(var(--text-color), 0.25);
-	font-family: "Archivo Black", sans-serif;
-	font-size: 96px;
-	line-height: 0;
 	position: absolute;
-	top: 50px;
-	left: 20px;
+	top: clamp(40px, 1vw + 34px, 50px);
+	left: 16px;
+	font-family: "Archivo Black", sans-serif;
+	font-size: clamp(56px, 6vw + 20px, 96px);
+	line-height: 0;
+	color: rgba(var(--text-color), 0.25);
 }
 
 .quote-container .quote-text {
+	margin: 0 clamp(28px, 5vw, 60px);
 	font-family: "Pacifico", sans-serif;
-	font-size: 24px;
+	font-size: clamp(18px, 0.6vw + 15px, 24px);
 	text-align: center;
 	text-wrap: balance;
-	margin: 5px 60px 30px;
-	max-height: 90px;
-	overflow: auto;
 }
 
 .quote-container .quote-author {
-	color: rgba(var(--text-color), 0.25);
+	margin: 0;
 	font-family: "Archivo Black", sans-serif;
-	font-size: 20px;
+	font-size: clamp(16px, 0.4vw + 14px, 20px);
 	text-align: right;
-	position: absolute;
-	bottom: 0;
-	right: 20px;
+	color: rgba(var(--text-color), 0.25);
 }
 
-.small-containers {
-	width: 100%;
+/* Daily tracker
+   ========================================================================== */
+
+.daily-tracker-container {
 	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: 25px;
-	margin-top: 25px;
-}
-
-.small-containers .container {
-	width: 260px;
-	height: 390px;
+	flex-direction: column;
 }
 
 .daily-tracker-container .heading {
@@ -278,64 +331,75 @@ h2 {
 	color: rgba(var(--daily-color));
 }
 
-.daily-tracker-container .daily-list ul {
+.daily-list ul {
 	list-style-type: none;
-	margin-top: 30px;
-	padding-left: 30px;
+	margin: 0;
+	padding: 28px 20px 0 30px;
 }
 
-.daily-tracker-container .daily-list li {
-	padding: 10px 0;
+.daily-list li {
 	display: flex;
 	align-items: center;
+	gap: 6px;
+	padding: 10px 0;
 }
 
-.daily-tracker-container .daily-list input[type="checkbox"] {
-	appearance: none;
-	-webkit-appearance: none;
-	-moz-appearance: none;
+.daily-list input[type="checkbox"] {
+	flex: none;
 	width: 15px;
 	height: 15px;
+	margin: 0;
 	border: 1px solid rgba(var(--daily-color));
 	border-radius: 50%;
 	outline: none;
+	appearance: none;
 	cursor: pointer;
 }
 
-.daily-tracker-container .daily-list input[type="checkbox"]:checked {
+.daily-list input[type="checkbox"]:checked {
 	background-color: rgba(var(--daily-color));
 }
 
-.daily-tracker-container .daily-list label {
-	margin-left: 5px;
+.daily-list label {
 	cursor: pointer;
 }
 
-.daily-tracker-container .daily-progress {
+.daily-progress {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	margin-top: 25px;
+	gap: 10px;
+	margin-top: auto;
+	padding: 20px 20px 24px;
 }
 
-.daily-tracker-container .daily-progress .daily-progress-bar {
+.daily-progress-bar {
 	width: 80%;
 	height: 20px;
 	border: 1px solid rgba(var(--daily-color));
 	border-radius: 4px;
+	overflow: hidden;
 }
 
-.daily-tracker-container .daily-progress .progress {
-	background-color: rgba(var(--daily-color));
-	height: 100%;
+.daily-progress-bar .progress {
 	width: 0;
+	height: 100%;
+	background-color: rgba(var(--daily-color));
 }
 
-.daily-tracker-container .daily-progress .progress-message {
+.progress-message {
 	font-family: "Archivo Black", sans-serif;
 	font-size: 20px;
+	text-align: center;
 	color: rgba(var(--daily-color));
-	margin-top: 10px;
+}
+
+/* Notes
+   ========================================================================== */
+
+.notes-container {
+	display: flex;
+	flex-direction: column;
 }
 
 .notes-container .heading {
@@ -343,22 +407,23 @@ h2 {
 	color: rgba(var(--notes-color));
 }
 
-.notes-container .notes-text {
-	height: 100%;
-	width: 100%;
+.notes-text {
+	flex: 1;
+	display: flex;
 	padding: 8px;
 }
 
 .notes-container textarea {
-	box-sizing: border-box;
-	width: calc(100% - 16px);
-	height: 80%;
-	resize: none;
+	flex: 1;
+	width: 100%;
+	min-height: 180px;
+	padding: 5px;
 	border: none;
 	border-radius: 2px;
-	font-family: inherit;
+	color: inherit;
+	font: inherit;
 	line-height: 18px;
-	padding: 5px;
+	resize: none;
 }
 
 .notes-container textarea::placeholder {
@@ -369,13 +434,23 @@ h2 {
 	outline: none;
 }
 
+/* Unsplash image
+   ========================================================================== */
+
 .unsplash-image-container {
-	overflow: hidden;
 	position: relative;
-	display: inline-block;
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+}
+
+/* The link fills the card, so the image never dictates the card's height. */
+.unsplash-image-container > a {
+	position: absolute;
+	inset: 0;
 }
 
 .unsplash-image-container img {
+	display: block;
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -387,23 +462,30 @@ h2 {
 	bottom: 0;
 	left: 0;
 	width: 100%;
-	background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7));
 	padding: 10px;
-	color: #f8f8f8;
+	background-color: rgba(0, 0, 0, 0.7);
+	color: var(--background-color);
 	opacity: 0;
 	transition: opacity 0.3s ease;
 }
 
+.unsplash-image-container:is(:hover, :focus-within) .image-info {
+	opacity: 1;
+}
+
+/* Touch screens have no hover: keep the credits visible. */
+@media (hover: none) {
+	.unsplash-image-container .image-info {
+		opacity: 1;
+	}
+}
+
 .unsplash-image-container .image-info a {
-	color: #f8f8f8;
+	color: var(--background-color);
 }
 
 .unsplash-image-container .image-info a:hover {
 	text-decoration: none;
-}
-
-.unsplash-image-container:hover .image-info {
-	opacity: 1;
 }
 
 #imageTitle,
@@ -418,22 +500,25 @@ h2 {
 	font-weight: bold;
 }
 
+/* Footer
+   ========================================================================== */
+
 footer {
-	position: fixed;
-	bottom: 0;
-	left: 0;
-	width: 100%;
-	height: 40px;
-	box-sizing: border-box;
-	padding: 0 15px;
 	display: flex;
-	justify-content: space-between;
+	flex-direction: column;
 	align-items: center;
+	gap: 10px;
+	padding: 16px var(--page-padding);
 	background-color: rgba(var(--text-color));
 	color: var(--background-color);
 	font-family: "Dosis", sans-serif;
 	font-size: 14px;
 	letter-spacing: 1px;
+	text-align: center;
+}
+
+footer p {
+	margin: 0;
 }
 
 footer a {
@@ -441,27 +526,44 @@ footer a {
 	text-decoration: none;
 }
 
-footer .social-links i {
-	font-size: 16px;
-	padding: 0 8px;
+footer .social-links {
+	display: flex;
 }
 
-footer .social-links i:hover {
+footer .social-links a {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+}
+
+footer .social-links i {
+	font-size: 16px;
+}
+
+footer .social-links a:is(:hover, :focus-visible) i {
 	transform: scale(1.1);
 }
+
+/* About modal
+   ========================================================================== */
 
 .modal {
 	display: none;
 	position: fixed;
 	top: 50%;
 	left: 50%;
-	transform: translate(-50%, -50%);
-	background-color: #fff;
-	color: rgba(var(--text-color));
+	z-index: 2;
+	width: min(560px, calc(100% - 2 * var(--page-padding)));
+	max-height: calc(100% - 2 * var(--page-padding));
+	overflow-y: auto;
 	padding: 20px;
 	border-radius: 5px;
+	background-color: #fff;
 	box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-	z-index: 2;
+	color: rgba(var(--text-color));
+	text-align: left;
+	transform: translate(-50%, -50%);
 }
 
 .modal-content {
@@ -470,8 +572,8 @@ footer .social-links i:hover {
 }
 
 .modal-content ul {
-	padding-left: 20px;
 	margin-top: 0;
+	padding-left: 20px;
 }
 
 .modal-content p {
@@ -482,20 +584,20 @@ footer .social-links i:hover {
 	position: absolute;
 	top: 0;
 	right: 10px;
-	color: rgba(var(--text-color));
 	font-size: 30px;
+	color: rgba(var(--text-color));
 	cursor: pointer;
 }
 
 .modal-button {
 	margin: 10px auto;
-	background-color: rgba(var(--text-color), 0.15);
+	padding: 5px 20px;
 	border: none;
 	border-radius: 4px;
+	background-color: rgba(var(--text-color), 0.15);
 	color: rgba(var(--text-color));
 	font-family: inherit;
 	font-weight: bold;
-	padding: 5px 20px;
 	cursor: pointer;
 }
 
@@ -508,126 +610,97 @@ footer .social-links i:hover {
 	color: rgba(var(--text-color), 0.75);
 }
 
-@media (max-width: 1340px) {
-	body {
-		overflow: auto;
-	}
+/* Responsive
+   ========================================================================== */
 
-	h1 {
-		font-size: 52px;
-	}
-
-	.day-info {
-		text-align: left;
-	}
-
-	.right-container {
-		width: 100%;
-		height: auto;
-		margin-bottom: 35px;
-	}
-
-	.small-containers {
-		justify-content: start;
-	}
-
-	.quote-container .quote-text {
-		max-height: none;
-		overflow: unset;
-	}
-}
-
-@media (max-width: 768px) {
-	h1 {
-		font-size: 42px;
-	}
-
-	.left-container {
-		width: 100%;
-		min-width: 100%;
-	}
-
-	.right-container {
-		min-width: 100%;
-		display: block;
-	}
-
-	footer {
-		position: relative;
-		height: auto;
-		display: flex;
-		flex-direction: column;
-		min-width: 100%;
-		padding: 15px 0;
-	}
-
-	footer p {
-		margin: 7px 0;
-	}
-
-	footer .social-links {
-		margin: 14px 0 7px;
-	}
-
-	.modal {
-		overflow-y: auto;
-		max-height: 90vh;
-		width: 80vw;
-	}
-}
-
-@media (max-width: 480px) {
-	h1 {
-		font-size: 36px;
-		margin-top: 10px;
-	}
-
-	.header-tools {
-		width: 100vw;
-	}
-
-	.day-info {
-		font-size: 14px;
-	}
-
-	.useful-icons i {
+/* Touch devices: iOS zooms into fields whose text is smaller than 16px. */
+@media (pointer: coarse) {
+	.todo-add input,
+	.notes-container textarea {
 		font-size: 16px;
 	}
+}
 
-	h2 {
-		font-size: 26px;
+@media (min-width: 600px) {
+	.header-tools {
+		width: auto;
+		margin-left: auto;
 	}
 
-	.container .heading {
-		height: 46px;
+	.day-info {
+		font-size: 16px;
+		text-align: right;
 	}
 
-	.container .heading h2 {
-		bottom: -12px;
+	.main {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-rows: auto auto minmax(280px, auto);
+		grid-template-areas:
+			"todo  quote"
+			"todo  tracker"
+			"notes image";
+	}
+
+	/* The card height comes from the grid; long lists scroll inside it. */
+	.todo-list {
+		contain: size;
+		min-height: 200px;
 	}
 
 	.quote-container {
-		height: auto;
+		padding: 20px;
 	}
 
 	.quote-container .quote-icon {
-		font-size: 56px;
+		left: 20px;
 	}
 
-	.quote-container .quote-text {
-		margin: 10px 30px 26px;
+	.unsplash-image-container {
+		aspect-ratio: auto;
 	}
 
-	.quote-container .quote-author {
-		font-size: 18px;
-		margin: 14px 0;
+	footer {
+		flex-direction: row;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 4px 24px;
+		/* Keeps the footer content aligned with the dashboard on wide screens. */
+		padding: 4px
+			max(
+				var(--page-padding),
+				calc((100% - var(--max-width)) / 2 + var(--page-padding))
+			);
+		text-align: left;
+	}
+}
+
+@media (min-width: 1200px) {
+	/* The second row follows the viewport height (minus ~380px for the header,
+	   quote, footer and gaps), between a readable minimum and a comfortable maximum. */
+	.main {
+		grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+		grid-template-rows: auto clamp(390px, 100dvh - 380px, 520px);
+		grid-template-areas:
+			"todo quote   quote quote"
+			"todo tracker notes image";
+	}
+}
+
+/* Short desktop screens (e.g. 1366x768 laptops): tighten to limit scrolling. */
+@media (min-width: 1200px) and (max-height: 760px) {
+	.main {
+		grid-template-rows: auto clamp(340px, 100dvh - 350px, 520px);
 	}
 
-	.small-containers .container {
-		width: 100%;
+	.daily-list ul {
+		padding-top: 20px;
 	}
 
-	.daily-tracker-container li {
-		font-size: 14px;
+	.daily-list li {
+		padding: 7px 0;
+	}
+
+	.daily-progress {
+		padding-block: 14px 18px;
 	}
 }
