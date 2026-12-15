@@ -10,13 +10,43 @@
 			crossorigin="anonymous"
 			referrerpolicy="no-referrer"
 		/>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;700&family=Archivo+Black&family=Dosis&family=Pacifico&display=swap"
+		/>
 		<link rel="stylesheet" href="style.css" />
 		<title>Todo Tab App</title>
 	</head>
 	<body>
 		<div class="dashboard">
-			<div class="header">
-				<h1>Hello <span id="name" contenteditable="true"></span></h1>
+			<header class="header">
+				<h1>
+					Hello
+					<span
+						id="name"
+						class="user-name"
+						contenteditable="plaintext-only"
+						role="textbox"
+						aria-label="Your name"
+						title="Click to edit your name"
+						data-placeholder="there"
+						data-placeholder-editing="your name"
+						spellcheck="false"
+						autocapitalize="words"
+						enterkeyhint="done"
+					></span><button
+						class="name-edit"
+						id="name_edit"
+						type="button"
+						title="Edit your name"
+						tabindex="-1"
+						aria-hidden="true"
+					>
+						<i class="fa-solid fa-pen"></i>
+					</button>
+				</h1>
 				<div class="header-tools">
 					<div class="day-info" id="day_info">Loading&hellip;</div>
 					<div class="useful-icons container">
@@ -46,92 +76,80 @@
 						></a>
 					</div>
 				</div>
-			</div>
-			<div class="main">
-				<div class="left-container">
-					<div class="container todo-container">
-						<div class="heading"><h2>Todo Today</h2></div>
-						<div class="todo-list" id="todo">
-							<ul></ul>
+			</header>
+			<main class="main">
+				<div class="container todo-container">
+					<div class="heading"><h2>Todo Today</h2></div>
+					<div class="todo-list" id="todo">
+						<ul></ul>
+					</div>
+					<div class="todo-add">
+						<input type="text" class="todo-input" id="todo_text" />
+						<button class="todo-btn" id="todo_btn">
+							<i class="fa-regular fa-paper-plane"></i>
+						</button>
+					</div>
+				</div>
+				<div class="container quote-container">
+					<div class="quote-icon">“</div>
+					<p class="quote-text">Loading quote...</p>
+					<p class="quote-author">Author</p>
+				</div>
+				<div class="container daily-tracker-container">
+					<div class="heading"><h2>Daily Tracker</h2></div>
+					<div class="daily-list">
+						<ul>
+							<li>
+								<input type="checkbox" name="water" id="water" />
+								<label for="water"> Drink enough water 💧</label>
+							</li>
+							<li>
+								<input type="checkbox" name="work" id="work" />
+								<label for="work">Work on a personal goal 🎯</label>
+							</li>
+							<li>
+								<input type="checkbox" name="read" id="read" />
+								<label for="read">Take time to read a book 📖</label>
+							</li>
+							<li>
+								<input type="checkbox" name="yoga" id="yoga" />
+								<label for="yoga">Meditate or take a break 🧘‍♀️</label>
+							</li>
+							<li>
+								<input type="checkbox" name="learn" id="learn" />
+								<label for="learn">Learn something new 💡</label>
+							</li>
+						</ul>
+					</div>
+					<div class="daily-progress">
+						<div class="daily-progress-bar" id="progress_bar">
+							<div class="progress"></div>
 						</div>
-						<div class="todo-add">
-							<input type="text" class="todo-input" id="todo_text" /><button
-								class="todo-btn"
-								id="todo_btn"
-							>
-								<i class="fa-regular fa-paper-plane"></i>
-							</button>
+						<div class="progress-message" id="progress_message">
+							You can do it!
 						</div>
 					</div>
 				</div>
-				<div class="right-container">
-					<div class="container quote-container">
-						<div class="quote-icon">“</div>
-						<p class="quote-text">Loading quote...</p>
-						<p class="quote-author">Author</p>
-					</div>
-					<div class="small-containers">
-						<div class="container daily-tracker-container">
-							<div class="heading"><h2>Daily Tracker</h2></div>
-							<div class="daily-list">
-								<ul>
-									<li>
-										<input type="checkbox" name="water" id="water" />
-										<label for="water"> Drink enough water 💧</label>
-									</li>
-									<li>
-										<input type="checkbox" name="work" id="work" />
-										<label for="work">Work on a personal goal 🎯</label>
-									</li>
-									<li>
-										<input type="checkbox" name="read" id="read" />
-										<label for="read">Take time to read a book 📖</label>
-									</li>
-									<li>
-										<input type="checkbox" name="yoga" id="yoga" />
-										<label for="yoga">Meditate or take a break 🧘‍♀️</label>
-									</li>
-									<li>
-										<input type="checkbox" name="learn" id="learn" />
-										<label for="learn">Learn something new 💡</label>
-									</li>
-								</ul>
-							</div>
-							<div class="daily-progress">
-								<div class="daily-progress-bar" id="progress_bar">
-									<div class="progress"></div>
-								</div>
-								<div class="progress-message" id="progress_message">
-									You can do it!
-								</div>
-							</div>
-						</div>
-						<div class="container notes-container">
-							<div class="heading"><h2>Notes</h2></div>
-							<div class="notes-text">
-								<textarea
-									name="notes"
-									id="notes"
-									placeholder="What's on your mind?"
-								></textarea>
-							</div>
-						</div>
-						<div class="container unsplash-image-container">
-							<a
-								href="#"
-								title="View image on Unsplash (new tab)"
-								target="_blank"
-							>
-								<img id="unsplashImage" src="" alt="Random Unsplash image" />
-								<div class="image-info">
-									<p id="imageTitle"></p>
-									<p id="imageAuthor"></p>
-								</div>
-							</a>
-						</div>
+				<div class="container notes-container">
+					<div class="heading"><h2>Notes</h2></div>
+					<div class="notes-text">
+						<textarea
+							name="notes"
+							id="notes"
+							placeholder="What's on your mind?"
+						></textarea>
 					</div>
 				</div>
-			</div>
+				<div class="container unsplash-image-container">
+					<a href="#" title="View image on Unsplash (new tab)" target="_blank">
+						<img id="unsplashImage" src="" alt="Random Unsplash image" />
+						<div class="image-info">
+							<p id="imageTitle"></p>
+							<p id="imageAuthor"></p>
+						</div>
+					</a>
+				</div>
+			</main>
 		</div>
 		<footer>
 			<p>
@@ -198,8 +216,8 @@
 
 					<button id="modalOkButton" class="modal-button">OK</button>
 					<small
-						>This app is responsive, but optimal desktop screen width is 1380px
-						and higher. In the Todo list: left click (or press on mobile
+						>This app is responsive and adapts to desktop, tablet and mobile
+						screens. In the Todo list: left click (or press on mobile
 						devices) to toggle completed, and right click (or long press on
 						mobile devices) to delete todo. Please note that your data is stored
 						locally in the browser of the device you are currently using. It
