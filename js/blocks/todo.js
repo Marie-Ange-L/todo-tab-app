@@ -1,11 +1,15 @@
 // Todo list: check a task, edit it in place, or delete it (with a few seconds
-// to undo).
+// to undo). Done tasks go below the others, where they can be cleared at once.
 
 import { load, save } from "../storage.js";
 import { t, onLanguageChange } from "../i18n.js";
 
 const listBox = document.getElementById("todo_list");
-const listEl = document.getElementById("todo_items");
+const pendingList = document.getElementById("todo_pending");
+const doneList = document.getElementById("todo_done");
+const doneHeading = document.getElementById("todo_done_heading");
+const doneLabel = document.getElementById("todo_done_label");
+const clearButton = document.getElementById("todo_clear");
 const template = document.getElementById("todo_item_template");
 const form = document.getElementById("todo_form");
 const inputEl = document.getElementById("todo_text");
@@ -15,8 +19,9 @@ const undoButton = document.getElementById("todo_undo");
 const statusEl = document.getElementById("todo_status");
 
 const UNDO_DELAY = 6000;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-// { id, text, done }, in display order.
+// { id, text, done }: the tasks to do, then the done ones, in display order.
 let todos = [];
 
 // The last deletion, while it can be undone: [{ item, index }] by index.
@@ -25,6 +30,7 @@ let toastMessage = null; // [key, values], to translate it again
 let toastTimer = null;
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const isDone = (item) => item.done;
 
 // Keeps the valid tasks of a saved list and gives each a unique id, so the
 // rest of the module can find a task by its id.
@@ -41,9 +47,24 @@ function sanitize(list) {
 		});
 }
 
+// Puts the tasks to do first, each group keeping its order.
+function sortByState(list) {
+	return [...list.filter((item) => !item.done), ...list.filter(isDone)];
+}
+
+// Where the done tasks start. A task checked goes there (top of the done
+// ones), and so does a task unchecked or added (bottom of the ones to do):
+// either way it moves as little as possible.
+function boundary() {
+	const index = todos.findIndex(isDone);
+	return index === -1 ? todos.length : index;
+}
+
 function persist() {
 	save("todos", todos);
 }
+
+const allItems = () => [...pendingList.children, ...doneList.children];
 
 function itemOf(element) {
 	const id = element.closest(".todo-item").dataset.id;
@@ -51,7 +72,7 @@ function itemOf(element) {
 }
 
 function elementOf(item) {
-	return [...listEl.children].find((li) => li.dataset.id === item.id);
+	return allItems().find((li) => li.dataset.id === item.id);
 }
 
 // Read by screen readers (the same text twice in a row is read twice too).
@@ -90,23 +111,57 @@ function createItem(item) {
 }
 
 function render() {
-	listEl.replaceChildren(...todos.map(createItem));
+	const before = new Map(allItems().map((li) => [li.dataset.id, li.getBoundingClientRect().top]));
+
+	pendingList.replaceChildren(...todos.filter((item) => !item.done).map(createItem));
+	doneList.replaceChildren(...todos.filter(isDone).map(createItem));
+	doneHeading.hidden = doneList.children.length === 0;
+	doneLabel.textContent = t("todo.doneCount", { count: doneList.children.length });
+
+	slideMovedItems(before);
 }
 
-// After a task leaves the list, puts the keyboard focus on the same button of
-// the task now in its place (or the one before), or else on the list (not on
-// the input, which would open the keyboard on a phone).
-function focusNear(position, selector) {
-	const items = listEl.children;
+// Tasks that changed place slide from their old one, so the eye can follow.
+function slideMovedItems(before) {
+	if (reducedMotion.matches) return;
+	for (const li of allItems()) {
+		const top = before.get(li.dataset.id);
+		const offset = top === undefined ? 0 : top - li.getBoundingClientRect().top;
+		if (Math.abs(offset) >= 1) {
+			li.animate([{ translate: `0 ${offset}px` }, { translate: "0 0" }], {
+				duration: 250,
+				easing: "ease-out",
+			});
+		}
+	}
+}
+
+// After a task leaves a list, puts the keyboard focus on the same control of
+// the task now in its place (or the one before), or else on the fallback.
+function focusNear(list, position, selector, fallback = listBox) {
+	const items = list.children;
 	const target = items[Math.min(position, items.length - 1)];
-	(target?.querySelector(selector) ?? listBox).focus();
+	(target?.querySelector(selector) ?? fallback).focus();
 }
 
 function toggleItem(check) {
 	const item = itemOf(check);
+	const li = check.closest(".todo-item");
+	const list = li.parentElement;
+	const position = [...list.children].indexOf(li);
+	const hadFocus = li.contains(document.activeElement);
+
+	todos.splice(todos.indexOf(item), 1);
 	item.done = check.checked;
-	check.closest(".todo-item").classList.toggle("is-done", item.done);
+	todos.splice(boundary(), 0, item);
 	persist();
+	render();
+
+	// The focus stays where the task was, to check the next one.
+	if (hadFocus) {
+		focusNear(list, position, ".todo-check", elementOf(item).querySelector(".todo-check"));
+	}
+	announce(t(item.done ? "todo.doneTask" : "todo.pendingTask", { task: item.text }));
 }
 
 // The text becomes a field; Enter or leaving the field saves, Escape cancels.
@@ -165,14 +220,28 @@ function editItem(li) {
 function deleteItem(li) {
 	const item = itemOf(li);
 	const index = todos.indexOf(item);
-	const position = [...listEl.children].indexOf(li);
+	const list = li.parentElement;
+	const position = [...list.children].indexOf(li);
 	const hadFocus = li.contains(document.activeElement);
 
 	todos.splice(index, 1);
 	persist();
 	render();
-	if (hadFocus) focusNear(position, ".todo-delete");
+	if (hadFocus) focusNear(list, position, ".todo-delete");
 	offerUndo([{ item, index }], "todo.deleted");
+}
+
+function clearDone() {
+	const entries = todos.map((item, index) => ({ item, index })).filter(({ item }) => item.done);
+	if (!entries.length) return;
+	const hadFocus = clearButton.contains(document.activeElement);
+
+	todos = todos.filter((item) => !item.done);
+	persist();
+	render();
+	if (hadFocus) listBox.focus();
+	if (entries.length === 1) offerUndo(entries, "todo.deleted");
+	else offerUndo(entries, "todo.deletedMany", { count: entries.length });
 }
 
 // Undo toast
@@ -211,10 +280,13 @@ function undo() {
 	for (const { item, index } of entries) {
 		todos.splice(Math.min(index, todos.length), 0, item);
 	}
+	// Tasks checked or unchecked in the meantime can leave a restored one in
+	// the wrong group.
+	todos = sortByState(todos);
 	persist();
 	render();
 	elementOf(entries[0].item).querySelector(".todo-check").focus();
-	announce(t("todo.restored"));
+	announce(t(entries.length > 1 ? "todo.restoredMany" : "todo.restored"));
 }
 
 // --------------------------------------------------------------------------
@@ -225,7 +297,7 @@ function addItem(event) {
 	if (!text) return;
 
 	const item = { id: newId(), text, done: false };
-	todos.push(item);
+	todos.splice(boundary(), 0, item);
 	persist();
 	render();
 	inputEl.value = "";
@@ -233,16 +305,17 @@ function addItem(event) {
 }
 
 export async function initTodo() {
-	todos = sanitize(await load("todos", []));
+	todos = sortByState(sanitize(await load("todos", [])));
 	render();
 
 	form.addEventListener("submit", addItem);
+	clearButton.addEventListener("click", clearDone);
 
-	listEl.addEventListener("change", (event) => {
+	listBox.addEventListener("change", (event) => {
 		if (event.target.matches(".todo-check")) toggleItem(event.target);
 	});
 
-	listEl.addEventListener("click", (event) => {
+	listBox.addEventListener("click", (event) => {
 		const button = event.target.closest(".todo-edit, .todo-delete");
 		if (!button) return;
 		const li = button.closest(".todo-item");

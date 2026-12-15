@@ -330,10 +330,18 @@ h2 {
 	color: rgba(var(--todo-color));
 }
 
+/* Column: the done tasks sit at the bottom of the card while there is room,
+   and right below the others once the list scrolls. */
 .todo-list {
 	flex: 1;
+	display: flex;
+	flex-direction: column;
 	min-height: 120px;
 	overflow-y: auto;
+}
+
+.todo-list > * {
+	flex-shrink: 0;
 }
 
 .todo-items {
@@ -444,6 +452,42 @@ h2 {
 	.todo-item:not(:hover, :focus-within) .todo-action {
 		opacity: 0;
 	}
+}
+
+/* Above the done tasks, with the button that clears them. Its auto margin
+   pushes it and the done tasks to the bottom of the list. Its top line has
+   the opaque color of the task borders: right below a task, it covers that
+   task's bottom border and the two read as one line. */
+.todo-done-heading {
+	margin-top: auto;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 6px 8px 6px 20px;
+	border-bottom: 1px solid rgba(var(--text-color), 0.25);
+	background-color: color-mix(in srgb, rgb(var(--text-color)) 5%, var(--background-color));
+	box-shadow: 0 -1px 0 color-mix(in srgb, rgb(var(--text-color)) 25%, var(--background-color));
+	color: rgba(var(--text-color), 0.6);
+	font-size: 12px;
+}
+
+.todo-clear {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 10px;
+	border: none;
+	border-radius: 16px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.todo-clear:is(:hover, :focus-visible) {
+	background-color: rgba(var(--todo-color), 0.3);
+	color: rgba(var(--text-color));
 }
 
 /* Undo toast, between the list and the add form: it pushes the list up
