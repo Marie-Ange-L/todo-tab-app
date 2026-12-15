@@ -1,5 +1,7 @@
 // Date, time and day of the week in the header, plus the year in the footer.
 
+import { t, getLocale, onLanguageChange } from "../i18n.js";
+
 // Indexed like Date.getDay(): Sunday first.
 const DAY_SMILEYS = [
 	"╰(*°▽°*)╯",
@@ -16,7 +18,7 @@ const yearEl = document.getElementById("year");
 
 function render() {
 	const now = new Date();
-	const locale = "en-US";
+	const locale = getLocale();
 	const date = new Intl.DateTimeFormat(locale, {
 		day: "numeric",
 		month: "long",
@@ -34,7 +36,7 @@ function render() {
 		document.createElement("br"),
 		DAY_SMILEYS[now.getDay()],
 		document.createElement("br"),
-		"it’s ",
+		`${t("day.itIs")} `,
 		day
 	);
 	dayInfoEl.replaceChildren(paragraph);
@@ -44,4 +46,5 @@ function render() {
 export function initDayInfo() {
 	render();
 	setInterval(render, 1000);
+	onLanguageChange(render);
 }

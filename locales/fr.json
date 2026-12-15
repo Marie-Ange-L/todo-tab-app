@@ -1,0 +1,61 @@
+{
+	"name": {
+		"greeting": "Salut",
+		"placeholder": "toi",
+		"placeholderEditing": "ton prénom",
+		"label": "Ton prénom",
+		"title": "Clique pour modifier ton prénom",
+		"edit": "Modifier ton prénom"
+	},
+	"day": {
+		"itIs": "on est"
+	},
+	"shortcuts": {
+		"calendar": "Ouvrir Google Agenda (nouvel onglet)",
+		"gmail": "Ouvrir Gmail (nouvel onglet)",
+		"drive": "Ouvrir Google Drive (nouvel onglet)",
+		"clockify": "Ouvrir Clockify (nouvel onglet)"
+	},
+	"todo": {
+		"title": "Todo aujourd’hui",
+		"confirmDelete": "Supprimer cette tâche\u00a0?"
+	},
+	"quote": {
+		"loading": "Chargement de la citation…",
+		"author": "Auteur"
+	},
+	"tracker": {
+		"title": "Suivi quotidien",
+		"water": "Boire assez d’eau\u00a0💧",
+		"work": "Avancer sur un objectif perso\u00a0🎯",
+		"read": "Prendre le temps de lire\u00a0📖",
+		"yoga": "Méditer ou faire une pause\u00a0🧘‍♀️",
+		"learn": "Apprendre quelque chose\u00a0💡",
+		"progress": [
+			"Tu peux le faire\u00a0!",
+			"Bon début\u00a0!",
+			"Ça avance\u00a0!",
+			"Presque au bout\u00a0!",
+			"Super, continue\u00a0!",
+			"Bravo\u00a0!"
+		]
+	},
+	"notes": {
+		"title": "Notes",
+		"placeholder": "À quoi tu penses\u00a0?"
+	},
+	"image": {
+		"link": "Voir l’image sur Unsplash (nouvel onglet)",
+		"alt": "Image Unsplash aléatoire",
+		"credit": "Par {author} sur"
+	},
+	"footer": {
+		"website": "Mon site (nouvel onglet)",
+		"about": "📝 À propos de l’app 💡",
+		"aboutTitle": "En savoir plus sur l’utilisation de l’app",
+		"language": "Langue",
+		"spotify": "Playlist Deep Focus sur Spotify (nouvel onglet)",
+		"github": "Mon profil GitHub (nouvel onglet)",
+		"linkedin": "Mon profil LinkedIn (nouvel onglet)"
+	}
+}
