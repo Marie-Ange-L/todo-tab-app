@@ -1,0 +1,61 @@
+{
+	"name": {
+		"greeting": "Hello",
+		"placeholder": "there",
+		"placeholderEditing": "your name",
+		"label": "Your name",
+		"title": "Click to edit your name",
+		"edit": "Edit your name"
+	},
+	"day": {
+		"itIs": "it’s"
+	},
+	"shortcuts": {
+		"calendar": "Go to Google Calendar (new tab)",
+		"gmail": "Go to Gmail (new tab)",
+		"drive": "Go to Google Drive (new tab)",
+		"clockify": "Go to Clockify (new tab)"
+	},
+	"todo": {
+		"title": "Todo Today",
+		"confirmDelete": "Are you sure you want to delete this task?"
+	},
+	"quote": {
+		"loading": "Loading quote...",
+		"author": "Author"
+	},
+	"tracker": {
+		"title": "Daily Tracker",
+		"water": "Drink enough water\u00a0💧",
+		"work": "Work on a personal goal\u00a0🎯",
+		"read": "Take time to read a book\u00a0📖",
+		"yoga": "Meditate or take a break\u00a0🧘‍♀️",
+		"learn": "Learn something new\u00a0💡",
+		"progress": [
+			"You can do it!",
+			"Great start!",
+			"Making progress!",
+			"Almost there!",
+			"Keep it up!",
+			"Well done!"
+		]
+	},
+	"notes": {
+		"title": "Notes",
+		"placeholder": "What's on your mind?"
+	},
+	"image": {
+		"link": "View image on Unsplash (new tab)",
+		"alt": "Random Unsplash image",
+		"credit": "By: {author} on"
+	},
+	"footer": {
+		"website": "My Website (new tab)",
+		"about": "📝 About this App💡",
+		"aboutTitle": "Learn more about how to use this app",
+		"language": "Language",
+		"spotify": "Deep Focus Playlist on Spotify (new tab)",
+		"github": "My GitHub Profile (new tab)",
+		"linkedin": "My LinkedIn profile (new tab)"
+	}
+}

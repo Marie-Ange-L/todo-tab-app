@@ -17,13 +17,34 @@
 			href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;700&family=Archivo+Black&family=Dosis&family=Pacifico&display=swap"
 		/>
 		<link rel="stylesheet" href="style.css" />
+		<script>
+			// Hides the page until js/main.js has translated it and shown the saved
+			// data, so the empty English HTML never flashes. Shown anyway after 3 s
+			// in case a script fails. Added by JS, so a page without JS isn't hidden.
+			document.documentElement.classList.add("loading");
+			setTimeout(() => document.documentElement.classList.remove("loading"), 3000);
+		</script>
+		<!-- Downloads every module at once instead of one level of imports after
+		     another, so the page shows up sooner. A new module goes in this list too. -->
+		<link rel="modulepreload" href="js/main.js" />
+		<link rel="modulepreload" href="js/storage.js" />
+		<link rel="modulepreload" href="js/i18n.js" />
+		<link rel="modulepreload" href="js/blocks/name.js" />
+		<link rel="modulepreload" href="js/blocks/day-info.js" />
+		<link rel="modulepreload" href="js/blocks/todo.js" />
+		<link rel="modulepreload" href="js/blocks/quote.js" />
+		<link rel="modulepreload" href="js/blocks/tracker.js" />
+		<link rel="modulepreload" href="js/blocks/notes.js" />
+		<link rel="modulepreload" href="js/blocks/unsplash.js" />
+		<link rel="modulepreload" href="js/blocks/about-modal.js" />
+		<link rel="modulepreload" href="js/blocks/language-switch.js" />
 		<title>Todo Tab App</title>
 	</head>
 	<body>
 		<div class="dashboard">
 			<header class="header">
 				<h1>
-					Hello
+					<span data-i18n="name.greeting">Hello</span>
 					<span
 						id="name"
 						class="user-name"
@@ -33,6 +54,7 @@
 						title="Click to edit your name"
 						data-placeholder="there"
 						data-placeholder-editing="your name"
+						data-i18n-attr="aria-label: name.label, title: name.title, data-placeholder: name.placeholder, data-placeholder-editing: name.placeholderEditing"
 						spellcheck="false"
 						autocapitalize="words"
 						enterkeyhint="done"
@@ -41,6 +63,7 @@
 						id="name_edit"
 						type="button"
 						title="Edit your name"
+						data-i18n-attr="title: name.edit"
 						tabindex="-1"
 						aria-hidden="true"
 					>
@@ -53,24 +76,28 @@
 						<a
 							href="https://calendar.google.com/"
 							title="Go to Google Calendar (new tab)"
+							data-i18n-attr="title: shortcuts.calendar"
 							target="_blank"
 							><i class="fa-solid fa-calendar-days"></i
 						></a>
 						<a
 							href="https://mail.google.com/"
 							title="Go to Gmail (new tab)"
+							data-i18n-attr="title: shortcuts.gmail"
 							target="_blank"
 							><i class="fa-solid fa-envelope"></i
 						></a>
 						<a
 							href="https://drive.google.com/"
 							title="Go to Google Drive (new tab)"
+							data-i18n-attr="title: shortcuts.drive"
 							target="_blank"
 							><i class="fa-brands fa-google-drive"></i
 						></a>
 						<a
 							href="https://app.clockify.me/"
 							title="Go to Clockify (new tab)"
+							data-i18n-attr="title: shortcuts.clockify"
 							target="_blank"
 							><i class="fa-solid fa-stopwatch"></i
 						></a>
@@ -79,7 +106,7 @@
 			</header>
 			<main class="main">
 				<div class="container todo-container">
-					<div class="heading"><h2>Todo Today</h2></div>
+					<div class="heading"><h2 data-i18n="todo.title">Todo Today</h2></div>
 					<div class="todo-list" id="todo">
 						<ul></ul>
 					</div>
@@ -96,28 +123,28 @@
 					<p class="quote-author">Author</p>
 				</div>
 				<div class="container daily-tracker-container">
-					<div class="heading"><h2>Daily Tracker</h2></div>
+					<div class="heading"><h2 data-i18n="tracker.title">Daily Tracker</h2></div>
 					<div class="daily-list">
 						<ul>
 							<li>
 								<input type="checkbox" name="water" id="water" />
-								<label for="water"> Drink enough water 💧</label>
+								<label for="water" data-i18n="tracker.water">Drink enough water 💧</label>
 							</li>
 							<li>
 								<input type="checkbox" name="work" id="work" />
-								<label for="work">Work on a personal goal 🎯</label>
+								<label for="work" data-i18n="tracker.work">Work on a personal goal 🎯</label>
 							</li>
 							<li>
 								<input type="checkbox" name="read" id="read" />
-								<label for="read">Take time to read a book 📖</label>
+								<label for="read" data-i18n="tracker.read">Take time to read a book 📖</label>
 							</li>
 							<li>
 								<input type="checkbox" name="yoga" id="yoga" />
-								<label for="yoga">Meditate or take a break 🧘‍♀️</label>
+								<label for="yoga" data-i18n="tracker.yoga">Meditate or take a break 🧘‍♀️</label>
 							</li>
 							<li>
 								<input type="checkbox" name="learn" id="learn" />
-								<label for="learn">Learn something new 💡</label>
+								<label for="learn" data-i18n="tracker.learn">Learn something new 💡</label>
 							</li>
 						</ul>
 					</div>
@@ -131,17 +158,23 @@
 					</div>
 				</div>
 				<div class="container notes-container">
-					<div class="heading"><h2>Notes</h2></div>
+					<div class="heading"><h2 data-i18n="notes.title">Notes</h2></div>
 					<div class="notes-text">
 						<textarea
 							name="notes"
 							id="notes"
 							placeholder="What's on your mind?"
+							data-i18n-attr="placeholder: notes.placeholder"
 						></textarea>
 					</div>
 				</div>
 				<div class="container unsplash-image-container">
-					<a href="#" title="View image on Unsplash (new tab)" target="_blank">
+					<a
+						href="#"
+						title="View image on Unsplash (new tab)"
+						data-i18n-attr="title: image.link"
+						target="_blank"
+					>
 						<img id="unsplashImage" src="" alt="Random Unsplash image" />
 						<div class="image-info">
 							<p id="imageTitle"></p>
@@ -158,64 +191,111 @@
 					href="https://www.marieange.dev/"
 					target="_blank"
 					title="My Website (new tab)"
+					data-i18n-attr="title: footer.website"
 					>www.marieange.dev</a
 				>
 			</p>
 			<p>
-				<a href="#" id="aboutLink" title="Learn more about how to use this app">
-					📝 About this App💡</a
+				<a
+					href="#"
+					id="aboutLink"
+					title="Learn more about how to use this app"
+					data-i18n="footer.about"
+					data-i18n-attr="title: footer.aboutTitle"
+					>📝 About this App💡</a
 				>
 			</p>
-			<div class="social-links">
-				<a
-					href="https://open.spotify.com/album/65QfzUr70HLz11XicZbkZs"
-					title="Deep Focus Playlist on Spotify (new tab)"
-					target="_blank"
-					><i class="fa-brands fa-spotify"></i></a
-				><a
-					title="My GitHub Profile (new tab)"
-					target="_blank"
-					href="https://github.com/Marie-Ange-L"
-					><i class="fa-brands fa-github-alt"></i></a
-				><a
-					title="My LinkedIn profile (new tab)"
-					target="_blank"
-					href="https://www.linkedin.com/in/marie-ange-lhernould/"
-					><i class="fa-brands fa-linkedin-in"></i
-				></a>
+			<div class="footer-end">
+				<div
+					class="language-switch"
+					role="group"
+					aria-label="Language"
+					data-i18n-attr="aria-label: footer.language"
+				>
+					<button type="button" data-language="en" lang="en" title="English">EN</button
+					><button type="button" data-language="fr" lang="fr" title="Français">FR</button>
+				</div>
+				<div class="social-links">
+					<a
+						href="https://open.spotify.com/album/65QfzUr70HLz11XicZbkZs"
+						title="Deep Focus Playlist on Spotify (new tab)"
+						data-i18n-attr="title: footer.spotify"
+						target="_blank"
+						><i class="fa-brands fa-spotify"></i></a
+					><a
+						title="My GitHub Profile (new tab)"
+						data-i18n-attr="title: footer.github"
+						target="_blank"
+						href="https://github.com/Marie-Ange-L"
+						><i class="fa-brands fa-github-alt"></i></a
+					><a
+						title="My LinkedIn profile (new tab)"
+						data-i18n-attr="title: footer.linkedin"
+						target="_blank"
+						href="https://www.linkedin.com/in/marie-ange-lhernould/"
+						><i class="fa-brands fa-linkedin-in"></i
+					></a>
+				</div>
 			</div>
 
 			<div id="aboutModal" class="modal">
 				<div class="modal-content">
 					<span id="closeModal" class="modal-close">&times;</span>
-					<p>
-						Welcome to the <strong>Todo Tab App</strong>! Effortlessly manage
-						tasks with this 'New Tab' page. Keep track of your to-do list,
-						cultivate daily habits, and maintain organized thoughts in the notes
-						section.
-					</p>
-					<p>Key features include:</p>
-					<ul>
-						<li>
-							An editable name, allowing you to personalize your experience.
-						</li>
-						<li>
-							Local storage for persistent data, ensuring your settings and
-							tasks are saved between sessions.
-						</li>
-						<li>A daily quote to inspire and motivate you.</li>
-						<li>
-							Automatic refresh of a new image from Unsplash, providing visual
-							inspiration.
-						</li>
-					</ul>
-					<p>
-						Stay productive, stay organized, and make the most of every day with
-						the <strong>Todo Tab App</strong>!
-					</p>
+					<div class="modal-text" data-lang="en">
+						<p>
+							Welcome to the <strong>Todo Tab App</strong>! Effortlessly manage
+							tasks with this 'New Tab' page. Keep track of your to-do list,
+							cultivate daily habits, and maintain organized thoughts in the notes
+							section.
+						</p>
+						<p>Key features include:</p>
+						<ul>
+							<li>
+								An editable name, allowing you to personalize your experience.
+							</li>
+							<li>
+								Local storage for persistent data, ensuring your settings and
+								tasks are saved between sessions.
+							</li>
+							<li>A daily quote to inspire and motivate you.</li>
+							<li>
+								Automatic refresh of a new image from Unsplash, providing visual
+								inspiration.
+							</li>
+						</ul>
+						<p>
+							Stay productive, stay organized, and make the most of every day
+							with the <strong>Todo Tab App</strong>!
+						</p>
+					</div>
+					<div class="modal-text" data-lang="fr" hidden>
+						<p>
+							Bienvenue sur la <strong>Todo Tab App</strong>&nbsp;! Gère tes
+							tâches sans effort avec cette page «&nbsp;Nouvel onglet&nbsp;».
+							Suis ta liste de choses à faire, cultive tes habitudes
+							quotidiennes et garde tes idées en ordre dans les notes.
+						</p>
+						<p>Ses fonctionnalités principales&nbsp;:</p>
+						<ul>
+							<li>Un prénom modifiable, pour personnaliser ton expérience.</li>
+							<li>
+								Un stockage local des données&nbsp;: tes réglages et tes tâches
+								sont conservés d’une session à l’autre.
+							</li>
+							<li>Une citation du jour pour t’inspirer et te motiver.</li>
+							<li>
+								Une nouvelle image Unsplash à chaque ouverture, pour
+								l’inspiration visuelle.
+							</li>
+						</ul>
+						<p>
+							Gagne en efficacité, garde le cap et profite de chaque journée
+							avec la <strong>Todo Tab App</strong>&nbsp;!
+						</p>
+					</div>
 
 					<button id="modalOkButton" class="modal-button">OK</button>
-					<small
+					<small data-lang="en"
 						>This app is responsive and adapts to desktop, tablet and mobile
 						screens. In the Todo list: left click (or press on mobile
 						devices) to toggle completed, and right click (or long press on
@@ -223,10 +303,18 @@
 						locally in the browser of the device you are currently using. It
 						won't be accessible on another device.</small
 					>
+					<small data-lang="fr" hidden
+						>L’app est responsive et s’adapte aux écrans d’ordinateur, de
+						tablette et de mobile. Dans la liste de tâches&nbsp;: clic gauche
+						(ou appui sur mobile) pour cocher une tâche, clic droit (ou appui
+						long sur mobile) pour la supprimer. Tes données sont enregistrées
+						localement dans le navigateur de l’appareil que tu utilises&nbsp;:
+						elles ne seront pas accessibles sur un autre appareil.</small
+					>
 				</div>
 			</div>
 		</footer>
 
-		<script src="script.js"></script>
+		<script type="module" src="js/main.js"></script>
 	</body>
 </html>
