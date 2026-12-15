@@ -2,16 +2,7 @@
 // Everything is unchecked again on the first visit of a new day.
 
 import { load, save } from "../storage.js";
-
-// One message per number of checked habits, from 0 up.
-const PROGRESS_MESSAGES = [
-	"You can do it!",
-	"Great start!",
-	"Making progress!",
-	"Almost there!",
-	"Keep it up!",
-	"Well done!",
-];
+import { t, onLanguageChange } from "../i18n.js";
 
 const progressEl = document.querySelector("#progress_bar .progress");
 const messageEl = document.getElementById("progress_message");
@@ -25,8 +16,8 @@ function today() {
 
 function updateProgress() {
 	progressEl.style.width = (data.progressCounter / checkboxes.length) * 100 + "%";
-	messageEl.textContent =
-		PROGRESS_MESSAGES[Math.min(data.progressCounter, PROGRESS_MESSAGES.length - 1)];
+	const messages = t("tracker.progress"); // one per number of checked habits, from 0 up
+	messageEl.textContent = messages[Math.min(data.progressCounter, messages.length - 1)];
 }
 
 function resetDailyTracker() {
@@ -65,4 +56,5 @@ export async function initTracker() {
 	if (data.resetDay !== today()) {
 		resetDailyTracker();
 	}
+	onLanguageChange(updateProgress);
 }

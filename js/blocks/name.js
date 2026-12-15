@@ -1,7 +1,8 @@
 // Editable name in the title. While it is empty, CSS shows the placeholder
-// ("there") from the data-placeholder attributes.
+// ("there" / "toi") from the data-placeholder attributes, set by i18n.
 
 import { load, save } from "../storage.js";
+import { onLanguageChange } from "../i18n.js";
 
 const NAME_MAX_LENGTH = 30;
 const TITLE_MIN_FONT_SIZE = 24; // px
@@ -72,6 +73,7 @@ export async function initName() {
 	nameEl.addEventListener("blur", fitTitle);
 	window.addEventListener("resize", fitTitle);
 	document.fonts.ready.then(fitTitle); // the title font changes the measured width
+	onLanguageChange(fitTitle); // "Hello" and "Salut" don't have the same width
 
 	// The pencil focuses the name with the caret at the end, ready to type.
 	editButton.addEventListener("click", () => {

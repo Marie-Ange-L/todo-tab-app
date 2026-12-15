@@ -1,6 +1,7 @@
 // Todo list: click toggles done, right click deletes.
 
 import { load, save } from "../storage.js";
+import { t } from "../i18n.js";
 
 const listEl = document.querySelector("#todo ul");
 const inputEl = document.getElementById("todo_text");
@@ -24,7 +25,7 @@ function toggleTodoDone(listItem) {
 }
 
 function confirmTodoDelete(listItem) {
-	if (confirm("Are you sure you want to delete this task?")) {
+	if (confirm(t("todo.confirmDelete"))) {
 		listItem.remove();
 
 		const index = todos.findIndex((item) => item.id === listItem.dataset.id);
