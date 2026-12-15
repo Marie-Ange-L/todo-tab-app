@@ -52,8 +52,21 @@ h1 {
 	overflow-wrap: anywhere;
 }
 
-h1 span:hover {
-	cursor: pointer;
+/* Editable name: placeholder while empty, dashed underline as an edit hint. */
+.user-name {
+	outline: none;
+	cursor: text;
+	text-decoration: dashed rgba(var(--text-color), 0.4) 3px;
+	text-underline-offset: 0.12em;
+}
+
+.user-name:is(:empty, :hover, :focus) {
+	text-decoration-line: underline;
+}
+
+.user-name:empty::before {
+	content: attr(data-placeholder);
+	opacity: 0.5;
 }
 
 h2 {
@@ -118,6 +131,11 @@ h2 {
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px var(--gap);
+}
+
+/* A long name wraps inside its own column instead of pushing the tools below. */
+.header h1 {
+	flex: 1 1 20rem;
 }
 
 .header-tools {

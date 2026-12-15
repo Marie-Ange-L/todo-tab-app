@@ -19,19 +19,35 @@ function closeModalHandler() {
 	aboutModal.style.display = "none";
 }
 
-// user name
+// user name (the "there" placeholder is shown by CSS while the name is empty)
 const nameEl = document.getElementById("name");
+const LEGACY_NAME_PLACEHOLDER = "'click to add name'"; // was saved as a real name before
 
-const storedName = localStorage.getItem("userName");
-if (storedName) {
-	nameEl.textContent = storedName;
-} else {
-	nameEl.textContent = "'click to add name'";
-	localStorage.setItem("userName", "'click to add name'");
+// Browsers without "plaintext-only" support fall back to regular editing.
+if (nameEl.contentEditable !== "plaintext-only") {
+	nameEl.contentEditable = "true";
 }
 
+let storedName = localStorage.getItem("userName") || "";
+if (storedName === LEGACY_NAME_PLACEHOLDER) {
+	storedName = "";
+	localStorage.removeItem("userName");
+}
+nameEl.textContent = storedName;
+
 nameEl.addEventListener("input", () => {
-	localStorage.setItem("userName", nameEl.textContent);
+	const name = nameEl.textContent.trim();
+	if (!name) {
+		nameEl.textContent = ""; // removes leftover <br> so the placeholder shows again
+	}
+	localStorage.setItem("userName", name);
+});
+
+nameEl.addEventListener("keydown", (e) => {
+	if (e.key === "Enter") {
+		e.preventDefault();
+		nameEl.blur();
+	}
 });
 
 // current day & time information
