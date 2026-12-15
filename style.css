@@ -28,6 +28,18 @@
 	box-sizing: border-box;
 }
 
+/* Keeps hidden elements hidden even when a rule below sets their display
+   (the texts of the other language are hidden this way). */
+[hidden] {
+	display: none !important;
+}
+
+/* Content hidden while the page loads (see the script in index.html head);
+   the background stays visible. */
+.loading body {
+	visibility: hidden;
+}
+
 body {
 	display: flex;
 	flex-direction: column;
@@ -585,6 +597,45 @@ footer a {
 	text-decoration: none;
 }
 
+footer .footer-end {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+/* EN | FR: the current language is underlined, the other one faded. */
+.language-switch {
+	display: flex;
+	align-items: center;
+}
+
+.language-switch button {
+	min-height: 32px;
+	padding: 0 8px;
+	border: none;
+	background: none;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	opacity: 0.6;
+	cursor: pointer;
+}
+
+.language-switch button + button {
+	border-left: 1px solid rgba(248, 248, 248, 0.4);
+}
+
+.language-switch button:is(:hover, :focus-visible) {
+	opacity: 1;
+}
+
+.language-switch button[aria-pressed="true"] {
+	opacity: 1;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+	cursor: default;
+}
+
 footer .social-links {
 	display: flex;
 }
@@ -625,7 +676,8 @@ footer .social-links a:is(:hover, :focus-visible) i {
 	transform: translate(-50%, -50%);
 }
 
-.modal-content {
+.modal-content,
+.modal-text {
 	display: flex;
 	flex-direction: column;
 }
