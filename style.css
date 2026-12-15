@@ -109,7 +109,7 @@ h2 {
 	margin: 0;
 	font-family: "Pacifico", cursive;
 	font-weight: 500;
-	font-size: clamp(26px, 1vw + 20px, 32px);
+	font-size: 26px;
 }
 
 /* Page layout
@@ -243,13 +243,16 @@ h2 {
 	position: relative;
 	flex-shrink: 0;
 	width: 100%;
-	height: 50px;
+	height: 46px;
 	border-radius: var(--radius) var(--radius) 0 0;
 }
 
+/* Puts the title's baseline exactly on the band's bottom edge. The offset is
+   tuned per font size (-12px at 26px, -14px at 32px): Pacifico's rounded line
+   height makes a proportional value off by up to 1px. */
 .container .heading h2 {
 	position: absolute;
-	bottom: -14px;
+	bottom: -12px;
 	left: 18px;
 }
 
@@ -695,6 +698,18 @@ footer .social-links a:is(:hover, :focus-visible) i {
 			"todo  quote"
 			"todo  tracker"
 			"notes image";
+	}
+
+	h2 {
+		font-size: 32px;
+	}
+
+	.container .heading {
+		height: 50px;
+	}
+
+	.container .heading h2 {
+		bottom: -14px;
 	}
 
 	/* The card height comes from the grid; long lists scroll inside it. */
