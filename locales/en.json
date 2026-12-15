@@ -67,9 +67,16 @@
 		"editField": "Task text",
 		"delete": "Delete",
 		"deleteTask": "Delete “{task}”",
+		"doneTask": "“{task}” done",
+		"pendingTask": "“{task}” to do",
+		"doneCount": "Done ({count})",
+		"clear": "Clear",
+		"clearDone": "Clear the done tasks",
 		"deleted": "Task deleted",
+		"deletedMany": "{count} tasks deleted",
 		"undo": "Undo",
-		"restored": "Task restored"
+		"restored": "Task restored",
+		"restoredMany": "Tasks restored"
 	},
 	"quote": {
 		"loading": "Loading quote...",

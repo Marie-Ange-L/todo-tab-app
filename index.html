@@ -166,10 +166,24 @@
 			<main class="main">
 				<div class="container todo-container">
 					<div class="heading"><h2 data-i18n="todo.title">Todo Today</h2></div>
-					<!-- Filled by js/blocks/todo.js (tabindex: takes the focus when the
-					     task that had it is deleted). -->
+					<!-- Filled by js/blocks/todo.js: the tasks to do, then the done ones
+					     (tabindex: takes the focus when the tasks that had it are deleted). -->
 					<div class="todo-list" id="todo_list" tabindex="-1">
-						<ul class="todo-items" id="todo_items"></ul>
+						<ul class="todo-items" id="todo_pending"></ul>
+						<div class="todo-done-heading" id="todo_done_heading" hidden>
+							<span id="todo_done_label"></span>
+							<button
+								class="todo-clear"
+								id="todo_clear"
+								type="button"
+								aria-label="Clear the done tasks"
+								data-i18n-attr="aria-label: todo.clearDone"
+							>
+								<i class="fa-solid fa-broom" aria-hidden="true"></i>
+								<span data-i18n="todo.clear">Clear</span>
+							</button>
+						</div>
+						<ul class="todo-items" id="todo_done" aria-labelledby="todo_done_label"></ul>
 					</div>
 					<div class="todo-toast" id="todo_toast" hidden>
 						<span id="todo_toast_text"></span>
@@ -197,7 +211,7 @@
 							<i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
 						</button>
 					</form>
-					<!-- Announces deletions to screen readers. -->
+					<!-- Announces to screen readers what moved or was deleted. -->
 					<p class="visually-hidden" id="todo_status" role="status"></p>
 
 					<!-- One task, cloned for each item of the list. -->
