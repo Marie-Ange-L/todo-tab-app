@@ -48,25 +48,61 @@ h1 {
 	font-size: clamp(36px, 4vw + 20px, 80px);
 	line-height: 1.15;
 	color: rgba(var(--main-color));
-	text-shadow: 4px 4px 0 rgba(var(--text-color));
+	/* Proportional to the title size (4px at 80px), never below 2px. */
+	text-shadow: max(2px, 0.05em) max(2px, 0.05em) 0 rgba(var(--text-color));
 	overflow-wrap: anywhere;
 }
 
-/* Editable name: placeholder while empty, dashed underline as an edit hint. */
+/* Editable name: faded placeholder while empty, dashed underline while editing. */
 .user-name {
 	outline: none;
 	cursor: text;
+	caret-color: rgba(var(--text-color)); /* the pale title color hides the caret */
 	text-decoration: dashed rgba(var(--text-color), 0.4) 3px;
 	text-underline-offset: 0.12em;
 }
 
-.user-name:is(:empty, :hover, :focus) {
+.user-name:is(:hover, :focus) {
 	text-decoration-line: underline;
+}
+
+/* inline-block while empty: Chrome draws no caret in an empty inline element. */
+.user-name:empty {
+	display: inline-block;
 }
 
 .user-name:empty::before {
 	content: attr(data-placeholder);
 	opacity: 0.5;
+}
+
+/* While editing an empty name, the hint says what to type. */
+.user-name:empty:focus::before {
+	content: attr(data-placeholder-editing);
+	opacity: 0.35;
+}
+
+/* Pencil shortcut next to the name, hidden while editing. */
+.name-edit {
+	margin-left: 8px; /* clears the 4px text shadow of the name */
+	padding: 0.3em;
+	border: none;
+	background: none;
+	color: rgba(var(--text-color), 0.35);
+	font-size: clamp(16px, 0.3em, 24px);
+	line-height: 1;
+	text-shadow: none;
+	vertical-align: middle;
+	cursor: pointer;
+}
+
+.name-edit:hover,
+.user-name:hover + .name-edit {
+	color: rgba(var(--text-color));
+}
+
+.user-name:focus + .name-edit {
+	visibility: hidden;
 }
 
 h2 {
@@ -133,9 +169,11 @@ h2 {
 	gap: 12px var(--gap);
 }
 
-/* A long name wraps inside its own column instead of pushing the tools below. */
+/* The title keeps its own column next to the tools; script.js shrinks it
+   to one line (min-width: 0 lets it be narrower than its text to measure). */
 .header h1 {
 	flex: 1 1 20rem;
+	min-width: 0;
 }
 
 .header-tools {

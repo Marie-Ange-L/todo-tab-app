@@ -32,10 +32,20 @@
 						aria-label="Your name"
 						title="Click to edit your name"
 						data-placeholder="there"
+						data-placeholder-editing="your name"
 						spellcheck="false"
 						autocapitalize="words"
 						enterkeyhint="done"
-					></span>
+					></span><button
+						class="name-edit"
+						id="name_edit"
+						type="button"
+						title="Edit your name"
+						tabindex="-1"
+						aria-hidden="true"
+					>
+						<i class="fa-solid fa-pen"></i>
+					</button>
 				</h1>
 				<div class="header-tools">
 					<div class="day-info" id="day_info">Loading&hellip;</div>
