@@ -19,19 +19,84 @@ function closeModalHandler() {
 	aboutModal.style.display = "none";
 }
 
-// user name
+// user name (the "there" placeholder is shown by CSS while the name is empty)
 const nameEl = document.getElementById("name");
+const titleEl = nameEl.closest("h1");
+const LEGACY_NAME_PLACEHOLDER = "'click to add name'"; // was saved as a real name before
+const NAME_MAX_LENGTH = 30;
+const TITLE_MIN_FONT_SIZE = 24; // px
 
-const storedName = localStorage.getItem("userName");
-if (storedName) {
-	nameEl.textContent = storedName;
-} else {
-	nameEl.textContent = "'click to add name'";
-	localStorage.setItem("userName", "'click to add name'");
+// Browsers without "plaintext-only" support fall back to regular editing.
+if (nameEl.contentEditable !== "plaintext-only") {
+	nameEl.contentEditable = "true";
 }
 
-nameEl.addEventListener("input", () => {
-	localStorage.setItem("userName", nameEl.textContent);
+function placeCaretAtEnd(element) {
+	const range = document.createRange();
+	range.selectNodeContents(element);
+	range.collapse(false);
+	const selection = window.getSelection();
+	selection.removeAllRanges();
+	selection.addRange(range);
+}
+
+// Shrinks the title so "Hello <name>" stays on one line. If it still
+// overflows at the minimum size, the title wraps instead.
+function fitTitle() {
+	titleEl.style.fontSize = ""; // back to the size set in the CSS
+	titleEl.style.whiteSpace = "nowrap";
+	let size = parseFloat(getComputedStyle(titleEl).fontSize);
+	// A few passes: the text scales with the font size, the pencil's margin doesn't.
+	while (titleEl.scrollWidth > titleEl.clientWidth && size > TITLE_MIN_FONT_SIZE) {
+		size = Math.max(
+			TITLE_MIN_FONT_SIZE,
+			Math.floor((size * titleEl.clientWidth) / titleEl.scrollWidth)
+		);
+		titleEl.style.fontSize = `${size}px`;
+	}
+	if (titleEl.scrollWidth > titleEl.clientWidth) {
+		titleEl.style.whiteSpace = "";
+	}
+}
+
+let storedName = localStorage.getItem("userName") || "";
+if (storedName === LEGACY_NAME_PLACEHOLDER) {
+	storedName = "";
+	localStorage.removeItem("userName");
+}
+nameEl.textContent = storedName;
+fitTitle();
+
+nameEl.addEventListener("input", (e) => {
+	if (!e.isComposing && nameEl.textContent.length > NAME_MAX_LENGTH) {
+		nameEl.textContent = nameEl.textContent.slice(0, NAME_MAX_LENGTH);
+		placeCaretAtEnd(nameEl);
+	}
+	const name = nameEl.textContent.trim();
+	if (!name) {
+		nameEl.textContent = ""; // removes leftover <br> so the placeholder shows again
+	}
+	localStorage.setItem("userName", name);
+	fitTitle();
+});
+
+nameEl.addEventListener("keydown", (e) => {
+	if (e.key === "Enter") {
+		e.preventDefault();
+		nameEl.blur();
+	}
+});
+
+// The placeholder text changes on focus and blur, so its width does too.
+nameEl.addEventListener("focus", fitTitle);
+nameEl.addEventListener("blur", fitTitle);
+window.addEventListener("resize", fitTitle);
+document.fonts.ready.then(fitTitle); // the title font changes the measured width
+
+// The pencil focuses the name with the caret at the end, ready to type.
+document.getElementById("name_edit").addEventListener("click", () => {
+	nameEl.focus();
+	placeCaretAtEnd(nameEl);
 });
 
 // current day & time information
