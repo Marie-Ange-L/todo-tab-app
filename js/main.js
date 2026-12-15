@@ -3,6 +3,7 @@
 import { initI18n } from "./i18n.js";
 import { initName } from "./blocks/name.js";
 import { initDayInfo } from "./blocks/day-info.js";
+import { initShortcuts } from "./blocks/shortcuts.js";
 import { initTodo } from "./blocks/todo.js";
 import { initQuote } from "./blocks/quote.js";
 import { initTracker } from "./blocks/tracker.js";
@@ -16,6 +17,7 @@ import { initLanguageSwitch } from "./blocks/language-switch.js";
 const blocks = [
 	initName,
 	initDayInfo,
+	initShortcuts,
 	initTodo,
 	initQuote,
 	initTracker,

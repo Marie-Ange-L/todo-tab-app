@@ -3,6 +3,11 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<!-- favicon.ico for browsers without SVG icons; apple-touch-icon.png for
+		     the iOS home screen (no transparency there, hence its background). -->
+		<link rel="icon" href="favicon.ico" sizes="32x32" />
+		<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 		<link
 			rel="stylesheet"
 			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
@@ -29,8 +34,11 @@
 		<link rel="modulepreload" href="js/main.js" />
 		<link rel="modulepreload" href="js/storage.js" />
 		<link rel="modulepreload" href="js/i18n.js" />
+		<link rel="modulepreload" href="js/clock.js" />
 		<link rel="modulepreload" href="js/blocks/name.js" />
 		<link rel="modulepreload" href="js/blocks/day-info.js" />
+		<link rel="modulepreload" href="js/blocks/shortcuts.js" />
+		<link rel="modulepreload" href="js/blocks/shortcut-icons.js" />
 		<link rel="modulepreload" href="js/blocks/todo.js" />
 		<link rel="modulepreload" href="js/blocks/quote.js" />
 		<link rel="modulepreload" href="js/blocks/tracker.js" />
@@ -72,37 +80,88 @@
 				</h1>
 				<div class="header-tools">
 					<div class="day-info" id="day_info">Loading&hellip;</div>
-					<div class="useful-icons container">
-						<a
-							href="https://calendar.google.com/"
-							title="Go to Google Calendar (new tab)"
-							data-i18n-attr="title: shortcuts.calendar"
-							target="_blank"
-							><i class="fa-solid fa-calendar-days"></i
-						></a>
-						<a
-							href="https://mail.google.com/"
-							title="Go to Gmail (new tab)"
-							data-i18n-attr="title: shortcuts.gmail"
-							target="_blank"
-							><i class="fa-solid fa-envelope"></i
-						></a>
-						<a
-							href="https://drive.google.com/"
-							title="Go to Google Drive (new tab)"
-							data-i18n-attr="title: shortcuts.drive"
-							target="_blank"
-							><i class="fa-brands fa-google-drive"></i
-						></a>
-						<a
-							href="https://app.clockify.me/"
-							title="Go to Clockify (new tab)"
-							data-i18n-attr="title: shortcuts.clockify"
-							target="_blank"
-							><i class="fa-solid fa-stopwatch"></i
-						></a>
+					<div class="shortcuts container">
+						<!-- Filled by js/blocks/shortcuts.js -->
+						<div class="shortcuts-grid" id="shortcuts_grid"></div>
+						<button
+							class="shortcuts-edit"
+							id="shortcuts_edit"
+							type="button"
+							title="Edit shortcuts"
+							aria-label="Edit shortcuts"
+							data-i18n-attr="title: shortcuts.edit, aria-label: shortcuts.edit"
+						>
+							<i class="fa-solid fa-pen" aria-hidden="true"></i>
+						</button>
 					</div>
 				</div>
+
+				<dialog class="dialog" id="shortcuts_dialog" aria-labelledby="shortcuts_title">
+					<form class="shortcuts-form" id="shortcuts_form" novalidate>
+						<h2 class="dialog-title" id="shortcuts_title" data-i18n="shortcuts.dialogTitle">
+							Shortcuts
+						</h2>
+						<p class="dialog-hint" data-i18n="shortcuts.hint">
+							Leave an address empty to free its slot.
+						</p>
+						<div class="shortcut-rows" id="shortcut_rows"></div>
+						<div class="icon-picker" id="icon_picker" hidden></div>
+						<div class="dialog-actions">
+							<button
+								class="dialog-button dialog-button-quiet"
+								id="shortcuts_reset"
+								type="button"
+								data-i18n="shortcuts.reset"
+							>
+								Reset
+							</button>
+							<button
+								class="dialog-button"
+								id="shortcuts_cancel"
+								type="button"
+								data-i18n="shortcuts.cancel"
+							>
+								Cancel
+							</button>
+							<button
+								class="dialog-button dialog-button-main"
+								type="submit"
+								data-i18n="shortcuts.save"
+							>
+								Save
+							</button>
+						</div>
+					</form>
+				</dialog>
+
+				<!-- One row of the shortcuts form, cloned for each slot. -->
+				<template id="shortcut_row_template">
+					<fieldset class="shortcut-row">
+						<legend class="visually-hidden"></legend>
+						<button
+							class="shortcut-icon-button"
+							type="button"
+							aria-expanded="false"
+							data-i18n-attr="title: shortcuts.chooseIcon, aria-label: shortcuts.chooseIcon"
+						></button>
+						<label class="shortcut-field">
+							<span data-i18n="shortcuts.name">Name</span>
+							<input name="name" type="text" maxlength="30" autocomplete="off" />
+						</label>
+						<label class="shortcut-field shortcut-field-url">
+							<span data-i18n="shortcuts.url">Address</span>
+							<input
+								name="url"
+								type="text"
+								inputmode="url"
+								autocomplete="off"
+								autocapitalize="off"
+								spellcheck="false"
+								placeholder="example.com"
+							/>
+						</label>
+					</fieldset>
+				</template>
 			</header>
 			<main class="main">
 				<div class="container todo-container">
