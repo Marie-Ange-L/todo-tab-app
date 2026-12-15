@@ -22,7 +22,21 @@
 	<body>
 		<div class="dashboard">
 			<header class="header">
-				<h1>Hello <span id="name" contenteditable="true"></span></h1>
+				<h1>
+					Hello
+					<span
+						id="name"
+						class="user-name"
+						contenteditable="plaintext-only"
+						role="textbox"
+						aria-label="Your name"
+						title="Click to edit your name"
+						data-placeholder="there"
+						spellcheck="false"
+						autocapitalize="words"
+						enterkeyhint="done"
+					></span>
+				</h1>
 				<div class="header-tools">
 					<div class="day-info" id="day_info">Loading&hellip;</div>
 					<div class="useful-icons container">
