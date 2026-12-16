@@ -83,7 +83,7 @@
 	},
 	"quote": {
 		"loading": "Loading quote...",
-		"author": "Author"
+		"unavailable": "Quotes could not be loaded."
 	},
 	"tracker": {
 		"title": "Daily Tracker",

@@ -629,10 +629,13 @@ h2 {
 	color: rgba(var(--text-color), 0.25);
 }
 
+/* js/blocks/quote.js sets its max-width so that it splits into two lines. */
 .quote-container .quote-text {
+	align-self: center;
 	margin: 0 clamp(28px, 5vw, 60px);
 	font-family: "Pacifico", sans-serif;
 	font-size: clamp(18px, 0.6vw + 15px, 24px);
+	line-height: 1.5;
 	text-align: center;
 	text-wrap: balance;
 }
@@ -1278,7 +1281,7 @@ footer .social-links a:is(:hover, :focus-visible) i {
 /* Short desktop screens (e.g. 1366x768 laptops): tighten to limit scrolling. */
 @media (min-width: 1200px) and (max-height: 760px) {
 	.main {
-		grid-template-rows: auto clamp(340px, 100dvh - 350px, 520px);
+		grid-template-rows: auto clamp(340px, 100dvh - 380px, 520px);
 	}
 
 	.daily-list ul {
