@@ -83,7 +83,8 @@
 	},
 	"quote": {
 		"loading": "Chargement de la citation…",
-		"author": "Auteur"
+		"next": "Une autre citation",
+		"unavailable": "Les citations n’ont pas pu être chargées."
 	},
 	"tracker": {
 		"title": "Suivi quotidien",
