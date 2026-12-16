@@ -404,7 +404,9 @@ h2 {
 	cursor: pointer;
 }
 
+/* Done tasks take less room: 38px rows instead of 58px. */
 .is-done .todo-text {
+	padding-block: 10px;
 	color: rgba(var(--text-color), 0.25);
 	text-decoration: line-through;
 }
@@ -424,6 +426,10 @@ h2 {
 	font: inherit;
 	overflow: hidden;
 	resize: none;
+}
+
+.is-done .todo-editor {
+	margin-block: 4px;
 }
 
 .todo-action {
