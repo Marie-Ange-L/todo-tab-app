@@ -250,39 +250,89 @@
 					</button>
 				</div>
 				<div class="container daily-tracker-container">
-					<div class="heading"><h2 data-i18n="tracker.title">Daily Tracker</h2></div>
-					<div class="daily-list">
-						<ul>
-							<li>
-								<input type="checkbox" name="water" id="water" />
-								<label for="water" data-i18n="tracker.water">Drink enough water 💧</label>
-							</li>
-							<li>
-								<input type="checkbox" name="work" id="work" />
-								<label for="work" data-i18n="tracker.work">Work on a personal goal 🎯</label>
-							</li>
-							<li>
-								<input type="checkbox" name="read" id="read" />
-								<label for="read" data-i18n="tracker.read">Take time to read a book 📖</label>
-							</li>
-							<li>
-								<input type="checkbox" name="yoga" id="yoga" />
-								<label for="yoga" data-i18n="tracker.yoga">Meditate or take a break 🧘‍♀️</label>
-							</li>
-							<li>
-								<input type="checkbox" name="learn" id="learn" />
-								<label for="learn" data-i18n="tracker.learn">Learn something new 💡</label>
-							</li>
-						</ul>
+					<div class="heading">
+						<h2 data-i18n="tracker.title">Daily Tracker</h2>
+						<button
+							class="tracker-edit"
+							id="tracker_edit"
+							type="button"
+							title="Edit the habits"
+							aria-label="Edit the habits"
+							data-i18n-attr="title: tracker.edit, aria-label: tracker.edit"
+						>
+							<i class="fa-solid fa-pen" aria-hidden="true"></i>
+						</button>
 					</div>
-					<div class="daily-progress">
-						<div class="daily-progress-bar" id="progress_bar">
-							<div class="progress"></div>
-						</div>
-						<div class="progress-message" id="progress_message">
-							You can do it!
+					<!-- Filled by js/blocks/tracker.js -->
+					<div class="tracker-view" id="tracker_view">
+						<ul class="daily-list" id="habit_list"></ul>
+						<p class="tracker-empty" id="tracker_empty" hidden data-i18n="tracker.empty">
+							No habits yet: add some with the pencil.
+						</p>
+						<div class="daily-progress" id="tracker_progress">
+							<div class="daily-progress-bar">
+								<div class="progress" id="progress_bar"></div>
+							</div>
+							<div class="progress-message" id="progress_message"></div>
 						</div>
 					</div>
+					<!-- Edit mode: a draft of the habits, saved or dropped as a whole. -->
+					<form class="tracker-form" id="tracker_form" hidden novalidate>
+						<ul class="habit-rows" id="habit_rows"></ul>
+						<button class="habit-add" id="habit_add" type="button">
+							<i class="fa-solid fa-plus" aria-hidden="true"></i>
+							<span data-i18n="tracker.add">Add a habit</span>
+						</button>
+						<div class="habit-footer">
+							<p class="habit-limit" id="habit_limit"></p>
+							<button class="tracker-reset" id="tracker_reset" type="button" data-i18n="tracker.reset">
+								Reset
+							</button>
+						</div>
+						<div class="icon-picker emoji-picker" id="emoji_picker" hidden></div>
+						<div class="dialog-actions tracker-actions">
+							<button class="dialog-button" id="tracker_cancel" type="button" data-i18n="tracker.cancel">
+								Cancel
+							</button>
+							<button class="dialog-button dialog-button-main" type="submit" data-i18n="tracker.save">
+								Save
+							</button>
+						</div>
+					</form>
+					<!-- Announces to screen readers where a habit moved. -->
+					<p class="visually-hidden" id="tracker_status" role="status"></p>
+
+					<!-- One habit, cloned for each habit of the list. -->
+					<template id="habit_template">
+						<li>
+							<label class="habit">
+								<input class="habit-check" type="checkbox" />
+								<span class="habit-icon" aria-hidden="true"></span>
+								<span class="habit-name"></span>
+							</label>
+						</li>
+					</template>
+					<!-- One habit of the edit mode. -->
+					<template id="habit_row_template">
+						<li class="habit-row">
+							<button class="habit-emoji" type="button" aria-expanded="false"></button>
+							<input
+								class="habit-field"
+								type="text"
+								maxlength="40"
+								autocomplete="off"
+								enterkeyhint="done"
+								aria-label="Habit"
+								data-i18n-attr="aria-label: tracker.field"
+							/>
+							<button class="habit-action habit-delete" type="button">
+								<i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+							</button>
+							<button class="habit-action habit-handle" type="button">
+								<i class="fa-solid fa-grip-vertical" aria-hidden="true"></i>
+							</button>
+						</li>
+					</template>
 				</div>
 				<div class="container notes-container">
 					<div class="heading"><h2 data-i18n="notes.title">Notes</h2></div>

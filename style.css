@@ -687,51 +687,137 @@ h2 {
 	color: rgba(var(--daily-color));
 }
 
-.daily-list ul {
-	list-style-type: none;
-	margin: 0;
-	padding: 28px 20px 0 30px;
+/* Opens the edit mode. */
+.tracker-edit {
+	position: absolute;
+	top: 50%;
+	right: 8px;
+	translate: 0 -50%;
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: none;
+	color: rgba(var(--text-color), 0.4);
+	font-size: 13px;
+	cursor: pointer;
 }
 
-.daily-list li {
+.tracker-edit:is(:hover, :focus-visible) {
+	background-color: rgba(var(--daily-color), 0.3);
+	color: rgba(var(--text-color));
+}
+
+/* The habits scroll when they don't fit, the progress stays at the bottom. */
+.tracker-view {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+/* When the card is taller than the habits, they spread evenly over its
+   height: auto margins rather than space-evenly, which would cut the top of
+   the list if it overflows. */
+.daily-list {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	margin: 0;
+	padding: 8px 14px 0 20px;
+	list-style-type: none;
+	overflow-y: auto;
+}
+
+.daily-list > li {
+	flex: none;
+	margin-bottom: auto;
+}
+
+.daily-list > li:first-child {
+	margin-top: auto;
+}
+
+/* The emoji is the check box: greyed while the habit is to do, in color on
+   the tracker's green once done. The real checkbox lies on top of it,
+   invisible, for the keyboard and screen readers. */
+.habit {
+	position: relative;
 	display: flex;
 	align-items: center;
-	gap: 6px;
-	padding: 10px 0;
+	gap: 10px;
+	padding-block: 4px;
+	cursor: pointer;
 }
 
-.daily-list input[type="checkbox"] {
-	flex: none;
-	width: 15px;
-	height: 15px;
+.habit-check {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	translate: 0 -50%;
+	width: 28px;
+	height: 28px;
 	margin: 0;
-	border: 1px solid rgba(var(--daily-color));
+	opacity: 0;
+	cursor: pointer;
+}
+
+.habit-icon {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border: 1.5px solid rgba(var(--text-color), 0.5);
 	border-radius: 50%;
-	outline: none;
-	appearance: none;
-	cursor: pointer;
+	font-size: 15px;
+	line-height: 1;
+	filter: grayscale(1);
+	opacity: 0.45;
 }
 
-.daily-list input[type="checkbox"]:checked {
-	background-color: rgba(var(--daily-color));
+@media (hover: hover) {
+	.habit:hover .habit-check:not(:checked) + .habit-icon {
+		opacity: 0.8;
+	}
 }
 
-.daily-list label {
-	cursor: pointer;
+.habit-check:checked + .habit-icon {
+	border-color: rgba(var(--daily-color));
+	background-color: rgba(var(--daily-color), 0.25);
+	filter: none;
+	opacity: 1;
+}
+
+.habit-check:focus-visible + .habit-icon {
+	outline: 2px solid rgba(var(--text-color));
+	outline-offset: 2px;
+}
+
+.tracker-empty {
+	margin: 0;
+	padding: 20px 20px 0;
+	color: rgba(var(--text-color), 0.6);
+	font-size: 14px;
 }
 
 .daily-progress {
+	flex: none;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 10px;
+	gap: 8px;
 	margin-top: auto;
-	padding: 20px 20px 24px;
+	padding: 14px 16px 18px;
 }
 
 .daily-progress-bar {
 	width: 80%;
-	height: 20px;
+	height: 16px;
 	border: 1px solid rgba(var(--daily-color));
 	border-radius: 4px;
 	overflow: hidden;
@@ -745,9 +831,175 @@ h2 {
 
 .progress-message {
 	font-family: "Archivo Black", sans-serif;
-	font-size: 20px;
+	font-size: 18px;
 	text-align: center;
 	color: rgba(var(--daily-color));
+}
+
+/* Edit mode: the rows scroll when they don't fit, the buttons stay at the
+   bottom of the card. */
+.tracker-form {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-height: 0;
+	padding: 12px 12px 14px;
+}
+
+.habit-rows {
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	overflow-y: auto;
+}
+
+/* Emoji, text, delete and drag buttons. No margin between the rows:
+   js/sortable.js moves them by their own height. */
+.habit-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 0;
+	background-color: var(--background-color);
+}
+
+.habit-emoji {
+	flex: none;
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: 1px solid rgba(var(--text-color), 0.3);
+	border-radius: 8px;
+	background-color: #fff;
+	font-size: 16px;
+	cursor: pointer;
+}
+
+.habit-emoji:hover,
+.habit-emoji[aria-expanded="true"] {
+	border-color: rgba(var(--text-color));
+	background-color: rgba(var(--daily-color), 0.15);
+}
+
+.habit-field {
+	flex: 1;
+	min-width: 0;
+	padding: 5px 7px;
+	border: 1px solid rgba(var(--text-color), 0.3);
+	border-radius: 8px;
+	outline: none;
+	background-color: #fff;
+	color: inherit;
+	font: inherit;
+	font-size: 13px;
+	line-height: 18px;
+}
+
+.habit-field:focus {
+	border-color: rgba(var(--daily-color));
+	box-shadow: 0 0 0 1px rgba(var(--daily-color));
+}
+
+.habit-action {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: none;
+	color: rgba(var(--text-color), 0.4);
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.habit-action:is(:hover, :focus-visible) {
+	background-color: rgba(var(--daily-color), 0.3);
+	color: rgba(var(--text-color));
+}
+
+/* touch-action: a finger on it drags the habit instead of scrolling. */
+.habit-handle {
+	cursor: grab;
+	touch-action: none;
+}
+
+.is-dragged .habit-handle {
+	cursor: grabbing;
+}
+
+.emoji-picker {
+	flex-basis: 100%;
+	grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+	margin-top: 4px;
+}
+
+.emoji-picker .icon-choice {
+	height: 32px;
+}
+
+.habit-add {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 6px 10px;
+	border: 1px dashed rgba(var(--daily-color));
+	border-radius: 8px;
+	background: none;
+	color: rgba(var(--text-color));
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.habit-add:is(:hover, :focus-visible) {
+	background-color: rgba(var(--daily-color), 0.15);
+}
+
+.habit-footer {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12px;
+}
+
+.habit-limit {
+	margin: 0;
+	color: rgba(var(--text-color), 0.6);
+}
+
+.tracker-reset {
+	margin-left: auto;
+	padding: 0;
+	border: none;
+	background: none;
+	color: rgba(var(--text-color), 0.7);
+	font: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.tracker-reset:is(:hover, :focus-visible) {
+	color: rgba(var(--text-color));
+}
+
+.tracker-actions {
+	flex: none;
+	margin-top: auto;
+}
+
+.tracker-actions .dialog-button {
+	flex: 1;
+	padding: 0 10px;
 }
 
 /* Notes
@@ -1293,6 +1545,11 @@ footer .social-links a:is(:hover, :focus-visible) i {
 }
 
 @media (min-width: 1200px) {
+	/* Tight habits: the card spreads them over its height (see .daily-list). */
+	.habit {
+		padding-block: 1px;
+	}
+
 	/* The second row follows the viewport height (minus ~380px for the header,
 	   quote, footer and gaps), between a readable minimum and a comfortable maximum. */
 	.main {
@@ -1310,15 +1567,7 @@ footer .social-links a:is(:hover, :focus-visible) i {
 		grid-template-rows: auto clamp(340px, 100dvh - 380px, 520px);
 	}
 
-	.daily-list ul {
-		padding-top: 20px;
-	}
-
-	.daily-list li {
-		padding: 7px 0;
-	}
-
 	.daily-progress {
-		padding-block: 14px 18px;
+		padding-block: 8px 12px;
 	}
 }
