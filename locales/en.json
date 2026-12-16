@@ -88,11 +88,13 @@
 	},
 	"tracker": {
 		"title": "Daily Tracker",
-		"water": "Drink enough water\u00a0💧",
-		"work": "Work on a personal goal\u00a0🎯",
-		"read": "Take time to read a book\u00a0📖",
-		"yoga": "Meditate or take a break\u00a0🧘‍♀️",
-		"learn": "Learn something new\u00a0💡",
+		"habits": {
+			"water": "Drink enough water",
+			"work": "Work on a personal goal",
+			"read": "Take time to read a book",
+			"yoga": "Meditate or take a break",
+			"learn": "Learn something new"
+		},
 		"progress": [
 			"You can do it!",
 			"Great start!",

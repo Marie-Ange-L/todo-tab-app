@@ -251,38 +251,26 @@
 				</div>
 				<div class="container daily-tracker-container">
 					<div class="heading"><h2 data-i18n="tracker.title">Daily Tracker</h2></div>
-					<div class="daily-list">
-						<ul>
-							<li>
-								<input type="checkbox" name="water" id="water" />
-								<label for="water" data-i18n="tracker.water">Drink enough water 💧</label>
-							</li>
-							<li>
-								<input type="checkbox" name="work" id="work" />
-								<label for="work" data-i18n="tracker.work">Work on a personal goal 🎯</label>
-							</li>
-							<li>
-								<input type="checkbox" name="read" id="read" />
-								<label for="read" data-i18n="tracker.read">Take time to read a book 📖</label>
-							</li>
-							<li>
-								<input type="checkbox" name="yoga" id="yoga" />
-								<label for="yoga" data-i18n="tracker.yoga">Meditate or take a break 🧘‍♀️</label>
-							</li>
-							<li>
-								<input type="checkbox" name="learn" id="learn" />
-								<label for="learn" data-i18n="tracker.learn">Learn something new 💡</label>
-							</li>
-						</ul>
-					</div>
-					<div class="daily-progress">
-						<div class="daily-progress-bar" id="progress_bar">
-							<div class="progress"></div>
-						</div>
-						<div class="progress-message" id="progress_message">
-							You can do it!
+					<!-- Filled by js/blocks/tracker.js -->
+					<div class="tracker-view" id="tracker_view">
+						<ul class="daily-list" id="habit_list"></ul>
+						<div class="daily-progress" id="tracker_progress">
+							<div class="daily-progress-bar">
+								<div class="progress" id="progress_bar"></div>
+							</div>
+							<div class="progress-message" id="progress_message"></div>
 						</div>
 					</div>
+					<!-- One habit, cloned for each habit of the list. -->
+					<template id="habit_template">
+						<li>
+							<label class="habit">
+								<input class="habit-check" type="checkbox" />
+								<span class="habit-icon" aria-hidden="true"></span>
+								<span class="habit-name"></span>
+							</label>
+						</li>
+					</template>
 				</div>
 				<div class="container notes-container">
 					<div class="heading"><h2 data-i18n="notes.title">Notes</h2></div>
