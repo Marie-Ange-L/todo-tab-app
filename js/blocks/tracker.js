@@ -14,6 +14,8 @@ const DEFAULT_HABITS = [
 	{ id: "read", nameKey: "tracker.habits.read", emoji: "📖" },
 	{ id: "yoga", nameKey: "tracker.habits.yoga", emoji: "🧘‍♀️" },
 	{ id: "learn", nameKey: "tracker.habits.learn", emoji: "💡" },
+	{ id: "walk", nameKey: "tracker.habits.walk", emoji: "🚶‍♀️" },
+	{ id: "journal", nameKey: "tracker.habits.journal", emoji: "✍️" },
 ];
 
 const listEl = document.getElementById("habit_list");
@@ -84,15 +86,15 @@ function renderView() {
 }
 
 // One message per number of checked habits, for the full list: none, the
-// first one… one left, all. With fewer habits, the steps in between skip
-// some messages, so that none comes twice in a row.
+// first one… one left ("Almost there!"), all. With fewer habits, the steps in
+// between skip some messages, so that none comes twice in a row.
 function progressMessage(done, total) {
 	const messages = t("tracker.progress");
 	const last = messages.length - 1;
 	if (done === 0) return messages[0];
 	if (done === total) return messages[last];
 	if (total === 2) return messages[last - 1];
-	// From the second message (1) to the one before last (last - 1).
+	// From "Great start!" (1) to "Almost there!" (last - 1).
 	const left = total - 1 - done;
 	return messages[last - 1 - Math.round((left * (last - 2)) / (total - 2))];
 }
