@@ -88,19 +88,38 @@
 	},
 	"tracker": {
 		"title": "Daily Tracker",
-		"water": "Drink enough water\u00a0💧",
-		"work": "Work on a personal goal\u00a0🎯",
-		"read": "Take time to read a book\u00a0📖",
-		"yoga": "Meditate or take a break\u00a0🧘‍♀️",
-		"learn": "Learn something new\u00a0💡",
+		"habits": {
+			"water": "Drink enough water",
+			"work": "Work on a personal goal",
+			"read": "Take time to read a book",
+			"yoga": "Meditate or take a break",
+			"learn": "Learn something new",
+			"walk": "Go for a walk outside",
+			"journal": "Write in a journal"
+		},
 		"progress": [
 			"You can do it!",
 			"Great start!",
+			"Nice pace!",
 			"Making progress!",
-			"Almost there!",
+			"Over halfway!",
 			"Keep it up!",
+			"Almost there!",
 			"Well done!"
-		]
+		],
+		"empty": "No habits yet: add some with the pencil.",
+		"edit": "Edit the habits",
+		"field": "Habit",
+		"newHabit": "New habit",
+		"chooseEmoji": "Choose an emoji",
+		"deleteHabit": "Delete “{habit}”",
+		"moveHabit": "Move “{habit}”",
+		"moved": "Position {position} of {total}",
+		"add": "Add a habit",
+		"limit": "{max} habits at most",
+		"reset": "Reset",
+		"cancel": "Cancel",
+		"save": "Save"
 	},
 	"notes": {
 		"title": "Notes",
