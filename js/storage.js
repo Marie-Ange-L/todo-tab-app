@@ -35,8 +35,11 @@ function migrateLegacyData() {
 // Runs before any module can read data.
 migrateLegacyData();
 
-export async function load(key, fallback) {
-	const raw = localStorage.getItem(PREFIX + key);
+// Each key as this tab last read or wrote it, to tell the changes made in
+// another tab.
+const seen = new Map();
+
+function parse(raw, fallback) {
 	if (raw === null) return fallback;
 	try {
 		return JSON.parse(raw) ?? fallback;
@@ -45,6 +48,33 @@ export async function load(key, fallback) {
 	}
 }
 
+export async function load(key, fallback) {
+	const raw = localStorage.getItem(PREFIX + key);
+	seen.set(key, raw);
+	return parse(raw, fallback);
+}
+
 export async function save(key, value) {
-	localStorage.setItem(PREFIX + key, JSON.stringify(value));
+	const raw = JSON.stringify(value);
+	localStorage.setItem(PREFIX + key, raw);
+	seen.set(key, raw);
+}
+
+// Calls callback(value) when another tab of the app saves key: right away, or
+// when this page shows again if it was asleep in the meantime (a page kept in
+// the back/forward cache misses the change). Call it after load(key).
+export function onSavedElsewhere(key, fallback, callback) {
+	const check = () => {
+		const raw = localStorage.getItem(PREFIX + key);
+		if (raw === seen.get(key)) return;
+		seen.set(key, raw);
+		callback(parse(raw, fallback));
+	};
+	window.addEventListener("storage", (event) => {
+		if (event.storageArea === localStorage && event.key === PREFIX + key) check();
+	});
+	window.addEventListener("pageshow", check);
+	document.addEventListener("visibilitychange", () => {
+		if (!document.hidden) check();
+	});
 }

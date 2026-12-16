@@ -1015,22 +1015,41 @@ h2 {
 	color: rgba(var(--notes-color));
 }
 
+/* The field and its view (see js/blocks/notes.js) share one grid cell and lay
+   out their text the same way. Below 1200px, the view's text sets the height,
+   so the card grows with the notes. On desktop the card height is fixed, and
+   the notes scroll inside it. */
 .notes-text {
+	--notes-line: 22px;
 	flex: 1;
-	display: flex;
+	display: grid;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	min-height: 0;
 	padding: 8px;
 }
 
-.notes-container textarea {
-	flex: 1;
-	width: 100%;
+.notes-container textarea,
+.notes-view {
+	grid-area: 1 / 1;
 	min-height: 180px;
-	padding: 5px;
+	margin: 0;
+	padding: 0 10px;
 	border: none;
-	border-radius: 2px;
-	color: inherit;
 	font: inherit;
-	line-height: 18px;
+	line-height: var(--notes-line);
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+	overflow: hidden;
+}
+
+.notes-container textarea {
+	border-radius: 2px;
+	/* Notebook lines, which scroll with the text. */
+	background:
+		linear-gradient(transparent calc(var(--notes-line) - 1px), rgba(var(--notes-color), 0.2) 0)
+			0 -2px / 100% var(--notes-line) local,
+		#fff;
+	color: inherit;
 	resize: none;
 }
 
@@ -1040,6 +1059,36 @@ h2 {
 
 .notes-container textarea:focus {
 	outline: none;
+}
+
+/* Until the notes are edited, the view's text and links show instead of the
+   field's. */
+.notes-container textarea:not(:focus) {
+	color: transparent;
+}
+
+.notes-container textarea:focus + .notes-view {
+	visibility: hidden;
+}
+
+/* --notes-scrollbar: the width of the field's scrollbar, if it has one (set
+   by js/blocks/notes.js), so that the view wraps the text at the same place. */
+.notes-view {
+	padding-right: calc(10px + var(--notes-scrollbar, 0px));
+	pointer-events: none;
+}
+
+.notes-view a {
+	border-radius: 2px;
+	color: inherit;
+	text-decoration-color: rgba(var(--notes-color));
+	text-decoration-thickness: 2px;
+	text-underline-offset: 2px;
+	pointer-events: auto;
+}
+
+.notes-view a:hover {
+	background-color: rgba(var(--notes-color), 0.15);
 }
 
 /* Unsplash image
@@ -1456,6 +1505,7 @@ footer .social-links a:is(:hover, :focus-visible) i {
 	.todo-add input,
 	.todo-editor,
 	.notes-container textarea,
+	.notes-view,
 	.shortcut-field input {
 		font-size: 16px;
 	}
@@ -1548,6 +1598,10 @@ footer .social-links a:is(:hover, :focus-visible) i {
 	/* Tight habits: the card spreads them over its height (see .daily-list). */
 	.habit {
 		padding-block: 1px;
+	}
+
+	.notes-container textarea {
+		overflow-y: auto;
 	}
 
 	/* The second row follows the viewport height (minus ~380px for the header,
