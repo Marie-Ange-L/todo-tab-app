@@ -93,14 +93,18 @@
 			"work": "Avancer sur un objectif perso",
 			"read": "Prendre le temps de lire",
 			"yoga": "Méditer ou faire une pause",
-			"learn": "Apprendre quelque chose"
+			"learn": "Apprendre quelque chose",
+			"walk": "Aller marcher dehors",
+			"journal": "Écrire dans son journal"
 		},
 		"progress": [
 			"Tu peux le faire\u00a0!",
 			"Bon début\u00a0!",
+			"Joli rythme\u00a0!",
 			"Ça avance\u00a0!",
-			"Presque au bout\u00a0!",
+			"Plus de la moitié\u00a0!",
 			"Super, continue\u00a0!",
+			"Presque au bout\u00a0!",
 			"Bravo\u00a0!"
 		]
 	},

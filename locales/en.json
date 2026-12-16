@@ -93,14 +93,18 @@
 			"work": "Work on a personal goal",
 			"read": "Take time to read a book",
 			"yoga": "Meditate or take a break",
-			"learn": "Learn something new"
+			"learn": "Learn something new",
+			"walk": "Go for a walk outside",
+			"journal": "Write in a journal"
 		},
 		"progress": [
 			"You can do it!",
 			"Great start!",
+			"Nice pace!",
 			"Making progress!",
-			"Almost there!",
+			"Over halfway!",
 			"Keep it up!",
+			"Almost there!",
 			"Well done!"
 		]
 	},
