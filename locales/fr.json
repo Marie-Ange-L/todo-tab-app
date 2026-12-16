@@ -83,6 +83,7 @@
 	},
 	"quote": {
 		"loading": "Chargement de la citation…",
+		"next": "Une autre citation",
 		"unavailable": "Les citations n’ont pas pu être chargées."
 	},
 	"tracker": {

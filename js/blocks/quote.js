@@ -1,5 +1,5 @@
-// Quote of the day, drawn at random from quotes.json and kept until midnight.
-// The text is split into two balanced lines.
+// Quote of the day, drawn at random from quotes.json and kept until midnight
+// (a button draws another one). The text is split into two balanced lines.
 
 import { load, save } from "../storage.js";
 import { t, onLanguageChange } from "../i18n.js";
@@ -12,6 +12,8 @@ const MAX_LENGTH = 120;
 const container = document.querySelector(".quote-container");
 const textEl = document.querySelector(".quote-text");
 const authorEl = document.querySelector(".quote-author");
+const nextButton = document.getElementById("quote_next");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // { day, content, author }: the quote shown today, saved so that every new
 // tab of the day shows it too. null while a message is shown instead.
@@ -82,6 +84,27 @@ async function drawQuote() {
 	}
 }
 
+async function nextQuote() {
+	const animate = !reducedMotion.matches;
+	if (animate) {
+		nextButton.firstElementChild.animate([{ rotate: "0turn" }, { rotate: "1turn" }], {
+			duration: 500,
+			easing: "ease-in-out",
+		});
+	}
+	nextButton.disabled = true;
+	await drawQuote();
+	nextButton.disabled = false;
+	if (animate) {
+		for (const element of [textEl, authorEl]) {
+			element.animate([{ opacity: 0, translate: "0 6px" }, { opacity: 1, translate: "0 0" }], {
+				duration: 300,
+				easing: "ease-out",
+			});
+		}
+	}
+}
+
 export async function initQuote() {
 	const saved = await load("quote", null);
 	if (saved?.day === today()) {
@@ -92,6 +115,7 @@ export async function initQuote() {
 		drawQuote(); // not awaited: the page is shown without waiting for the network
 	}
 
+	nextButton.addEventListener("click", nextQuote);
 	onDayChange(drawQuote);
 	// The quotes stay in English; a message is tried again in the new language.
 	onLanguageChange(() => {

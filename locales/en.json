@@ -83,6 +83,7 @@
 	},
 	"quote": {
 		"loading": "Loading quote...",
+		"next": "Another quote",
 		"unavailable": "Quotes could not be loaded."
 	},
 	"tracker": {
