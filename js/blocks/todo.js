@@ -5,6 +5,7 @@
 import { load, save } from "../storage.js";
 import { t, onLanguageChange } from "../i18n.js";
 import { makeSortable } from "../sortable.js";
+import { celebrate } from "../celebrate.js";
 
 const listBox = document.getElementById("todo_list");
 const pendingList = document.getElementById("todo_pending");
@@ -21,6 +22,7 @@ const undoButton = document.getElementById("todo_undo");
 const statusEl = document.getElementById("todo_status");
 
 const UNDO_DELAY = 6000;
+const CHECK_PAUSE = 500; // ms a checked task waits before going down
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // { id, text, done }: the tasks to do, then the done ones, in display order.
@@ -113,30 +115,40 @@ function createItem(item) {
 	return li;
 }
 
-function render() {
-	const before = new Map(allItems().map((li) => [li.dataset.id, li.getBoundingClientRect().top]));
+// Where each task (and the done heading) is on screen, by id.
+function positions() {
+	const tops = new Map(allItems().map((li) => [li.dataset.id, li.getBoundingClientRect().top]));
+	if (!doneHeading.hidden) tops.set("heading", doneHeading.getBoundingClientRect().top);
+	return tops;
+}
+
+// pause: how long the tasks stay where they were before sliding (ms).
+function render({ pause = 0 } = {}) {
+	const before = positions();
 
 	pendingList.replaceChildren(...todos.filter((item) => !item.done).map(createItem));
 	doneList.replaceChildren(...todos.filter(isDone).map(createItem));
 	doneHeading.hidden = doneList.children.length === 0;
 	doneLabel.textContent = t("todo.doneCount", { count: doneList.children.length });
 
-	slideMovedItems(before);
+	slideToPlace(before, pause);
 }
 
-// Tasks that changed place slide from their old one, so the eye can follow.
-function slideMovedItems(before) {
+// The list is already in its new order: tasks that changed place are drawn at
+// their old one, then slide to the new one, so the eye can follow. Clicks
+// reach what is drawn, so the pause is safe to click through.
+function slideToPlace(before, pause) {
 	if (reducedMotion.matches) return;
-	for (const li of allItems()) {
-		const top = before.get(li.dataset.id);
-		const offset = top === undefined ? 0 : top - li.getBoundingClientRect().top;
-		if (Math.abs(offset) >= 1) {
-			li.animate([{ translate: `0 ${offset}px` }, { translate: "0 0" }], {
-				duration: 250,
-				easing: "ease-out",
-			});
-		}
-	}
+	const timing = { duration: 250, delay: pause, easing: "ease-out", fill: "backwards" };
+	const slide = (element, top) => {
+		const offset = top === undefined ? 0 : top - element.getBoundingClientRect().top;
+		if (Math.abs(offset) >= 1) element.animate([{ translate: `0 ${offset}px` }, { translate: "0 0" }], timing);
+	};
+
+	allItems().forEach((li) => slide(li, before.get(li.dataset.id)));
+	if (doneHeading.hidden) return;
+	if (before.has("heading")) slide(doneHeading, before.get("heading"));
+	else doneHeading.animate([{ opacity: 0 }, { opacity: 1 }], timing); // first done task
 }
 
 // After a task leaves a list, puts the keyboard focus on the same control of
@@ -153,12 +165,15 @@ function toggleItem(check) {
 	const list = li.parentElement;
 	const position = [...list.children].indexOf(li);
 	const hadFocus = li.contains(document.activeElement);
+	const checkedAt = check.getBoundingClientRect(); // before the task moves
 
 	todos.splice(todos.indexOf(item), 1);
 	item.done = check.checked;
 	todos.splice(boundary(), 0, item);
 	persist();
-	render();
+	// A checked task stays a moment, while an emoji pops out of its check.
+	render({ pause: item.done ? CHECK_PAUSE : 0 });
+	if (item.done) celebrate(checkedAt);
 
 	// The focus stays where the task was, to check the next one.
 	if (hadFocus) {
