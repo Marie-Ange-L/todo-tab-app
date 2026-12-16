@@ -88,11 +88,13 @@
 	},
 	"tracker": {
 		"title": "Suivi quotidien",
-		"water": "Boire assez d’eau\u00a0💧",
-		"work": "Avancer sur un objectif perso\u00a0🎯",
-		"read": "Prendre le temps de lire\u00a0📖",
-		"yoga": "Méditer ou faire une pause\u00a0🧘‍♀️",
-		"learn": "Apprendre quelque chose\u00a0💡",
+		"habits": {
+			"water": "Boire assez d’eau",
+			"work": "Avancer sur un objectif perso",
+			"read": "Prendre le temps de lire",
+			"yoga": "Méditer ou faire une pause",
+			"learn": "Apprendre quelque chose"
+		},
 		"progress": [
 			"Tu peux le faire\u00a0!",
 			"Bon début\u00a0!",
