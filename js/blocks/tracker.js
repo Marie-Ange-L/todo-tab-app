@@ -1,9 +1,9 @@
 // Daily tracker: habits to check (their emoji is the check box), a progress
-// bar and a message. Everything is unchecked again on the first visit of a
-// new day.
+// bar and a message. Everything is unchecked again at midnight.
 
 import { load, save } from "../storage.js";
 import { t, onLanguageChange } from "../i18n.js";
+import { onDayChange } from "../clock.js";
 
 const MAX_HABITS = 7; // as many as fit in the card on a 1280x720 screen
 
@@ -126,5 +126,6 @@ export async function initTracker() {
 		renderView();
 	}
 
+	onDayChange(startNewDay);
 	onLanguageChange(renderView);
 }
