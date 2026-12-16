@@ -106,7 +106,20 @@
 			"Keep it up!",
 			"Almost there!",
 			"Well done!"
-		]
+		],
+		"empty": "No habits yet: add some with the pencil.",
+		"edit": "Edit the habits",
+		"field": "Habit",
+		"newHabit": "New habit",
+		"chooseEmoji": "Choose an emoji",
+		"deleteHabit": "Delete “{habit}”",
+		"moveHabit": "Move “{habit}”",
+		"moved": "Position {position} of {total}",
+		"add": "Add a habit",
+		"limit": "{max} habits at most",
+		"reset": "Reset",
+		"cancel": "Cancel",
+		"save": "Save"
 	},
 	"notes": {
 		"title": "Notes",
