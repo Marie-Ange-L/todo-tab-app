@@ -687,6 +687,30 @@ h2 {
 	color: rgba(var(--daily-color));
 }
 
+/* Opens the edit mode. */
+.tracker-edit {
+	position: absolute;
+	top: 50%;
+	right: 8px;
+	translate: 0 -50%;
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: none;
+	color: rgba(var(--text-color), 0.4);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.tracker-edit:is(:hover, :focus-visible) {
+	background-color: rgba(var(--daily-color), 0.3);
+	color: rgba(var(--text-color));
+}
+
 /* The habits scroll when they don't fit, the progress stays at the bottom. */
 .tracker-view {
 	flex: 1;
@@ -774,6 +798,13 @@ h2 {
 	outline-offset: 2px;
 }
 
+.tracker-empty {
+	margin: 0;
+	padding: 20px 20px 0;
+	color: rgba(var(--text-color), 0.6);
+	font-size: 14px;
+}
+
 .daily-progress {
 	flex: none;
 	display: flex;
@@ -803,6 +834,172 @@ h2 {
 	font-size: 18px;
 	text-align: center;
 	color: rgba(var(--daily-color));
+}
+
+/* Edit mode: the rows scroll when they don't fit, the buttons stay at the
+   bottom of the card. */
+.tracker-form {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-height: 0;
+	padding: 12px 12px 14px;
+}
+
+.habit-rows {
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	overflow-y: auto;
+}
+
+/* Emoji, text, delete and drag buttons. No margin between the rows:
+   js/sortable.js moves them by their own height. */
+.habit-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 0;
+	background-color: var(--background-color);
+}
+
+.habit-emoji {
+	flex: none;
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: 1px solid rgba(var(--text-color), 0.3);
+	border-radius: 8px;
+	background-color: #fff;
+	font-size: 16px;
+	cursor: pointer;
+}
+
+.habit-emoji:hover,
+.habit-emoji[aria-expanded="true"] {
+	border-color: rgba(var(--text-color));
+	background-color: rgba(var(--daily-color), 0.15);
+}
+
+.habit-field {
+	flex: 1;
+	min-width: 0;
+	padding: 5px 7px;
+	border: 1px solid rgba(var(--text-color), 0.3);
+	border-radius: 8px;
+	outline: none;
+	background-color: #fff;
+	color: inherit;
+	font: inherit;
+	font-size: 13px;
+	line-height: 18px;
+}
+
+.habit-field:focus {
+	border-color: rgba(var(--daily-color));
+	box-shadow: 0 0 0 1px rgba(var(--daily-color));
+}
+
+.habit-action {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: none;
+	color: rgba(var(--text-color), 0.4);
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.habit-action:is(:hover, :focus-visible) {
+	background-color: rgba(var(--daily-color), 0.3);
+	color: rgba(var(--text-color));
+}
+
+/* touch-action: a finger on it drags the habit instead of scrolling. */
+.habit-handle {
+	cursor: grab;
+	touch-action: none;
+}
+
+.is-dragged .habit-handle {
+	cursor: grabbing;
+}
+
+.emoji-picker {
+	flex-basis: 100%;
+	grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+	margin-top: 4px;
+}
+
+.emoji-picker .icon-choice {
+	height: 32px;
+}
+
+.habit-add {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 6px 10px;
+	border: 1px dashed rgba(var(--daily-color));
+	border-radius: 8px;
+	background: none;
+	color: rgba(var(--text-color));
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.habit-add:is(:hover, :focus-visible) {
+	background-color: rgba(var(--daily-color), 0.15);
+}
+
+.habit-footer {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12px;
+}
+
+.habit-limit {
+	margin: 0;
+	color: rgba(var(--text-color), 0.6);
+}
+
+.tracker-reset {
+	margin-left: auto;
+	padding: 0;
+	border: none;
+	background: none;
+	color: rgba(var(--text-color), 0.7);
+	font: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.tracker-reset:is(:hover, :focus-visible) {
+	color: rgba(var(--text-color));
+}
+
+.tracker-actions {
+	flex: none;
+	margin-top: auto;
+}
+
+.tracker-actions .dialog-button {
+	flex: 1;
+	padding: 0 10px;
 }
 
 /* Notes
