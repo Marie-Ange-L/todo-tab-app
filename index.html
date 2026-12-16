@@ -35,6 +35,8 @@
 		<link rel="modulepreload" href="js/storage.js" />
 		<link rel="modulepreload" href="js/i18n.js" />
 		<link rel="modulepreload" href="js/clock.js" />
+		<link rel="modulepreload" href="js/sortable.js" />
+		<link rel="modulepreload" href="js/celebrate.js" />
 		<link rel="modulepreload" href="js/blocks/name.js" />
 		<link rel="modulepreload" href="js/blocks/day-info.js" />
 		<link rel="modulepreload" href="js/blocks/shortcuts.js" />
@@ -166,15 +168,70 @@
 			<main class="main">
 				<div class="container todo-container">
 					<div class="heading"><h2 data-i18n="todo.title">Todo Today</h2></div>
-					<div class="todo-list" id="todo">
-						<ul></ul>
+					<!-- Filled by js/blocks/todo.js: the tasks to do, then the done ones
+					     (tabindex: takes the focus when the tasks that had it are deleted). -->
+					<div class="todo-list" id="todo_list" tabindex="-1">
+						<ul class="todo-items" id="todo_pending"></ul>
+						<div class="todo-done-heading" id="todo_done_heading" hidden>
+							<span id="todo_done_label"></span>
+							<button
+								class="todo-clear"
+								id="todo_clear"
+								type="button"
+								aria-label="Clear the done tasks"
+								data-i18n-attr="aria-label: todo.clearDone"
+							>
+								<i class="fa-solid fa-broom" aria-hidden="true"></i>
+								<span data-i18n="todo.clear">Clear</span>
+							</button>
+						</div>
+						<ul class="todo-items" id="todo_done" aria-labelledby="todo_done_label"></ul>
 					</div>
-					<div class="todo-add">
-						<input type="text" class="todo-input" id="todo_text" />
-						<button class="todo-btn" id="todo_btn">
-							<i class="fa-regular fa-paper-plane"></i>
+					<div class="todo-toast" id="todo_toast" hidden>
+						<span id="todo_toast_text"></span>
+						<button class="todo-undo" id="todo_undo" type="button" data-i18n="todo.undo">
+							Undo
 						</button>
 					</div>
+					<form class="todo-add" id="todo_form">
+						<input
+							class="todo-input"
+							id="todo_text"
+							type="text"
+							autocomplete="off"
+							placeholder="Add a task…"
+							aria-label="New task"
+							data-i18n-attr="placeholder: todo.placeholder, aria-label: todo.newTask"
+						/>
+						<button
+							class="todo-btn"
+							type="submit"
+							title="Add the task"
+							aria-label="Add the task"
+							data-i18n-attr="title: todo.add, aria-label: todo.add"
+						>
+							<i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
+						</button>
+					</form>
+					<!-- Announces to screen readers what moved or was deleted. -->
+					<p class="visually-hidden" id="todo_status" role="status"></p>
+
+					<!-- One task, cloned for each item of the list. -->
+					<template id="todo_item_template">
+						<li class="todo-item">
+							<input class="todo-check" type="checkbox" />
+							<label class="todo-text"></label>
+							<button class="todo-action todo-edit" type="button">
+								<i class="fa-solid fa-pen" aria-hidden="true"></i>
+							</button>
+							<button class="todo-action todo-delete" type="button">
+								<i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+							</button>
+							<button class="todo-action todo-handle" type="button">
+								<i class="fa-solid fa-grip-vertical" aria-hidden="true"></i>
+							</button>
+						</li>
+					</template>
 				</div>
 				<div class="container quote-container">
 					<div class="quote-icon">“</div>
@@ -355,20 +412,14 @@
 
 					<button id="modalOkButton" class="modal-button">OK</button>
 					<small data-lang="en"
-						>This app is responsive and adapts to desktop, tablet and mobile
-						screens. In the Todo list: left click (or press on mobile
-						devices) to toggle completed, and right click (or long press on
-						mobile devices) to delete todo. Please note that your data is stored
-						locally in the browser of the device you are currently using. It
-						won't be accessible on another device.</small
+						>Please note that your data is stored locally in the browser of the
+						device you are currently using. It won't be accessible on another
+						device.</small
 					>
 					<small data-lang="fr" hidden
-						>L’app est responsive et s’adapte aux écrans d’ordinateur, de
-						tablette et de mobile. Dans la liste de tâches&nbsp;: clic gauche
-						(ou appui sur mobile) pour cocher une tâche, clic droit (ou appui
-						long sur mobile) pour la supprimer. Tes données sont enregistrées
-						localement dans le navigateur de l’appareil que tu utilises&nbsp;:
-						elles ne seront pas accessibles sur un autre appareil.</small
+						>Tes données sont enregistrées localement dans le navigateur de
+						l’appareil que tu utilises&nbsp;: elles ne seront pas accessibles
+						sur un autre appareil.</small
 					>
 				</div>
 			</div>

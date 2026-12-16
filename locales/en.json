@@ -59,7 +59,27 @@
 	},
 	"todo": {
 		"title": "Todo Today",
-		"confirmDelete": "Are you sure you want to delete this task?"
+		"placeholder": "Add a task…",
+		"newTask": "New task",
+		"add": "Add the task",
+		"edit": "Edit",
+		"editTask": "Edit “{task}”",
+		"editField": "Task text",
+		"delete": "Delete",
+		"deleteTask": "Delete “{task}”",
+		"move": "Drag to move, or use the up and down arrow keys",
+		"moveTask": "Move “{task}”",
+		"moved": "Position {position} of {total}",
+		"doneTask": "“{task}” done",
+		"pendingTask": "“{task}” to do",
+		"doneCount": "Done ({count})",
+		"clear": "Clear",
+		"clearDone": "Clear the done tasks",
+		"deleted": "Task deleted",
+		"deletedMany": "{count} tasks deleted",
+		"undo": "Undo",
+		"restored": "Task restored",
+		"restoredMany": "Tasks restored"
 	},
 	"quote": {
 		"loading": "Loading quote...",
