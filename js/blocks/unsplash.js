@@ -36,8 +36,9 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const THEMES = themeInputs.map((input) => input.value); // in their order on the card
 const DEFAULT_THEMES = ["3d-renders", "experimental", "textures-patterns"]; // also in the function
 
-// { day, photos: [{ url, description, author, authorUrl, pageUrl, downloadUrl }], index, fetchedAt }:
-// the last batch, and the photo of the day in it. Saved so that every tab
+// { day, photos: [{ url, description, author, authorUrl, pageUrl, downloadUrl }], index, seen, fetchedAt }:
+// the last batch, the photo of the day in it, and the furthest photo of the
+// batch shown so far (the batch can start over). Saved so that every tab
 // shows the same photo.
 let state = null;
 let shown = null; // the photo on screen
@@ -87,11 +88,14 @@ function fromSaved(saved) {
 			downloadUrl: isWebUrl(photo.downloadUrl) ? photo.downloadUrl : null,
 		}));
 	if (!photos.length) return null;
-	const { index } = saved;
+	const isIndex = (value) => Number.isInteger(value) && value >= 0 && value < photos.length;
+	const index = isIndex(saved.index) ? saved.index : 0;
 	return {
 		day: saved.day,
 		photos,
-		index: Number.isInteger(index) && index >= 0 && index < photos.length ? index : 0,
+		index,
+		// Saved without seen, by an older version: the photos up to the photo of the day were shown.
+		seen: isIndex(saved.seen) && saved.seen >= index ? saved.seen : index,
 		fetchedAt: Number(saved.fetchedAt) || 0,
 	};
 }
@@ -189,31 +193,37 @@ function showIllustrationIfEmpty() {
 /* Choosing the photo
    ========================================================================== */
 
-// Moves to the next photo of the batch and saves it as the photo of the day
-// (only the tab that chooses it tells Unsplash). Past the end of the batch
-// comes a new one, unless a request was made less than a minute ago or
-// fails: then the batch starts over.
+// Saves the photo of the day, for every tab. The first time a photo of the
+// batch shows, the tab that chose it tells Unsplash.
+function choose(next) {
+	state = { ...next, day: today(), seen: Math.max(next.seen, next.index) };
+	save("image", state);
+	if (state.index > next.seen) trackDownload(state.photos[state.index]);
+}
+
+// A new batch, none of it shown yet.
+const newBatch = (photos, fetchedAt) => ({ photos, index: 0, seen: -1, fetchedAt });
+
+// Moves to the next photo of the batch. Past the end of the batch comes a new
+// one, unless a request was made less than a minute ago or fails: then the
+// batch starts over.
 async function nextPhoto() {
 	const next = (state?.index ?? -1) + 1;
 	const lastRequest = Math.max(state?.fetchedAt ?? 0, requestedAt);
 	if (state && next < state.photos.length) {
-		state = { ...state, day: today(), index: next };
+		choose({ ...state, index: next });
 	} else if (Date.now() - lastRequest < REQUEST_INTERVAL) {
-		if (!state) return; // nothing to show
-		state = { ...state, day: today(), index: 0 };
+		if (state) choose({ ...state, index: 0 }); // else nothing to show
 	} else {
 		requestedAt = Date.now();
 		try {
-			state = { day: today(), photos: await fetchPhotos(themes), index: 0, fetchedAt: requestedAt };
+			choose(newBatch(await fetchPhotos(themes), requestedAt));
 		} catch (error) {
 			console.warn("Could not load photos from Unsplash", error);
-			if (!state) return;
 			// The other tabs wait a minute too before they try again.
-			state = { ...state, day: today(), index: 0, fetchedAt: requestedAt };
+			if (state) choose({ ...state, index: 0, fetchedAt: requestedAt });
 		}
 	}
-	save("image", state);
-	trackDownload(state.photos[state.index]);
 }
 
 // The saved photo, if it is today's (another tab may have chosen it already),
@@ -305,9 +315,7 @@ async function saveThemes() {
 	}
 	themes = chosen;
 	save("image-themes", themes);
-	state = { day: today(), photos, index: 0, fetchedAt: requestedAt };
-	save("image", state);
-	trackDownload(photos[0]);
+	choose(newBatch(photos, requestedAt));
 	await loadImage(photos[0]);
 	setSavingThemes(false);
 	closeThemes();
