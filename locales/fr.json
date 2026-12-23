@@ -164,6 +164,10 @@
 	},
 	"about": {
 		"title": "À propos de Todo Tab App",
-		"close": "Fermer"
+		"close": "Fermer",
+		"homeTitle": "En faire ta page d’accueil",
+		"address": "Adresse\u00a0:",
+		"copy": "Copier",
+		"copied": "Copié\u00a0!"
 	}
 }
