@@ -1140,45 +1140,98 @@ h2 {
 	overflow: hidden;
 }
 
+/* When no photo can be shown (no network, no request left). Framed on the
+   sun, whatever the shape of the card. */
+.unsplash-image-container.is-empty {
+	background: url("image-fallback.svg") 67% 40% / cover;
+}
+
 /* The link fills the card, so the image never dictates the card's height. */
-.unsplash-image-container > a {
+.unsplash-image-container .image-link {
 	position: absolute;
 	inset: 0;
 }
 
+/* A new photo fades in over the last one. */
 .unsplash-image-container img {
-	display: block;
+	position: absolute;
+	inset: 0;
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 	object-position: center;
 }
 
+/* Without a photo there is nothing to open. */
+.unsplash-image-container:not(.has-photo) .image-link {
+	pointer-events: none;
+}
+
+.unsplash-image-container:not(.has-photo) img {
+	visibility: hidden;
+}
+
+/* Over the photo, but a click on the description still opens it. The credits
+   always show, as Unsplash asks. */
 .unsplash-image-container .image-info {
 	position: absolute;
 	bottom: 0;
 	left: 0;
 	width: 100%;
-	padding: 10px;
+	padding: 6px 10px;
 	background-color: rgba(0, 0, 0, 0.7);
 	color: var(--background-color);
+	pointer-events: none;
+}
+
+.image-next {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 1px solid rgba(var(--text-color));
+	border-radius: 50%;
+	background-color: var(--background-color);
+	color: rgba(var(--text-color));
+	font-size: 14px;
+	cursor: pointer;
 	opacity: 0;
 	transition: opacity 0.3s ease;
 }
 
-.unsplash-image-container:is(:hover, :focus-within) .image-info {
+.image-next:is(:hover, :focus-visible) {
+	background-color: rgba(var(--main-color));
+}
+
+.image-next:disabled {
+	cursor: progress;
+}
+
+.unsplash-image-container:is(:hover, :focus-within) .image-next {
 	opacity: 1;
 }
 
-/* Touch screens have no hover: keep the credits visible. */
+/* The description shows on hover. Touch screens have no hover: there, it
+   and the button always show. */
+@media (hover: hover) {
+	.unsplash-image-container:not(:hover, :focus-within) #imageTitle {
+		display: none;
+	}
+}
+
 @media (hover: none) {
-	.unsplash-image-container .image-info {
+	.image-next {
 		opacity: 1;
 	}
 }
 
 .unsplash-image-container .image-info a {
 	color: var(--background-color);
+	pointer-events: auto;
 }
 
 .unsplash-image-container .image-info a:hover {
