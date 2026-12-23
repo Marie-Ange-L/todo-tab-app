@@ -4,6 +4,7 @@
 // demo mode, 1000 in production) are shared by every visitor of the site.
 // If no photo can be shown (no network, no request left), the card shows an
 // illustration; once a photo has been shown, the last one stays.
+// The photos follow the themes chosen with the pencil (Unsplash topics).
 // The requests go through the site's function, which holds the access key.
 
 import { load, save, onSavedElsewhere } from "../storage.js";
@@ -22,7 +23,18 @@ const infoEl = document.getElementById("image_info");
 const titleEl = document.getElementById("imageTitle");
 const creditEl = document.getElementById("imageAuthor");
 const nextButton = document.getElementById("image_next");
+const editButton = document.getElementById("image_edit");
+const themesForm = document.getElementById("image_themes");
+const themeList = themesForm.querySelector(".theme-list");
+const themeInputs = [...themeList.querySelectorAll('input[name="theme"]')];
+const themesHint = document.getElementById("themes_hint");
+const themesError = document.getElementById("themes_error");
+const cancelThemesButton = document.getElementById("themes_cancel");
+const saveThemesButton = document.getElementById("themes_save");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+const THEMES = themeInputs.map((input) => input.value); // in their order on the card
+const DEFAULT_THEMES = ["3d-renders", "experimental", "textures-patterns"]; // also in the function
 
 // { day, photos: [{ url, description, author, authorUrl, pageUrl, downloadUrl }], index, fetchedAt }:
 // the last batch, and the photo of the day in it. Saved so that every tab
@@ -30,6 +42,8 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let state = null;
 let shown = null; // the photo on screen
 let requestedAt = 0; // the last request of this tab, even one that failed
+let themes = DEFAULT_THEMES; // saved apart from the photos, in the order of THEMES
+let savingThemes = false; // while the photos on new themes load
 
 const today = () => new Date().toDateString();
 const isWebUrl = (value) => typeof value === "string" && value.startsWith("https://");
@@ -59,6 +73,11 @@ function fromApi(photo) {
 	};
 }
 
+const themesFrom = (saved) => {
+	const chosen = THEMES.filter((theme) => Array.isArray(saved) && saved.includes(theme));
+	return chosen.length ? chosen : DEFAULT_THEMES;
+};
+
 function fromSaved(saved) {
 	const photos = (Array.isArray(saved?.photos) ? saved.photos : [])
 		.filter((photo) => [photo?.url, photo?.authorUrl, photo?.pageUrl].every(isWebUrl) && isText(photo.author))
@@ -77,9 +96,10 @@ function fromSaved(saved) {
 	};
 }
 
-// 30 photos on the card's themes, chosen by the function.
-async function fetchPhotos() {
-	const response = await fetch(`${API_URL}/photos/random`);
+// 30 photos on these themes.
+async function fetchPhotos(topics) {
+	const params = new URLSearchParams({ topics: topics.join(",") });
+	const response = await fetch(`${API_URL}/photos/random?${params}`);
 	if (!response.ok) throw new Error(`Unsplash answered ${response.status}`);
 	const photos = (await response.json()).map(fromApi).filter(Boolean);
 	if (!photos.length) throw new Error("Unsplash sent no usable photo");
@@ -122,21 +142,27 @@ function renderTexts() {
 	renderCredit();
 }
 
+// The photo's image once it has loaded, or null if it cannot load.
+async function loadImage(photo) {
+	const image = new Image();
+	image.src = photo.url;
+	try {
+		await image.decode();
+		return image;
+	} catch {
+		console.warn("Could not load the photo", photo.url);
+		return null;
+	}
+}
+
 // The photo of the day, once it has loaded: until then the card keeps what
 // it shows, and it keeps it if the photo cannot load. The new photo fades in
 // over the last one, which stays below until then.
 async function showPhoto() {
 	const photo = state?.photos[state.index];
 	if (!photo || photo.url === shown?.url) return;
-	const image = new Image();
-	image.src = photo.url;
-	try {
-		await image.decode();
-	} catch {
-		console.warn("Could not load the photo", photo.url);
-		return;
-	}
-	if (photo !== state?.photos[state.index]) return; // another photo was asked for meanwhile
+	const image = await loadImage(photo);
+	if (!image || photo !== state?.photos[state.index]) return; // or another photo was asked for meanwhile
 
 	const previous = imageEl;
 	previous.removeAttribute("id");
@@ -178,7 +204,7 @@ async function nextPhoto() {
 	} else {
 		requestedAt = Date.now();
 		try {
-			state = { day: today(), photos: await fetchPhotos(), index: 0, fetchedAt: requestedAt };
+			state = { day: today(), photos: await fetchPhotos(themes), index: 0, fetchedAt: requestedAt };
 		} catch (error) {
 			console.warn("Could not load photos from Unsplash", error);
 			if (!state) return;
@@ -216,11 +242,97 @@ async function showNextPhoto() {
 	nextButton.disabled = false;
 }
 
+/* Themes
+   ========================================================================== */
+
+function setEditing(editing) {
+	themesForm.hidden = !editing;
+	// What the panel covers can't be reached meanwhile.
+	for (const element of [linkEl, infoEl, editButton, nextButton]) element.inert = editing;
+}
+
+// A change also hides the message of a failed save.
+function updateThemesHint() {
+	const none = !themeInputs.some((input) => input.checked);
+	themesHint.hidden = !none;
+	themesError.hidden = true;
+	saveThemesButton.disabled = none;
+}
+
+// While the photos on the new themes load, the panel can't change.
+function setSavingThemes(saving) {
+	savingThemes = saving;
+	themesForm.setAttribute("aria-busy", saving);
+	themeList.disabled = saving;
+	cancelThemesButton.disabled = saving;
+	saveThemesButton.disabled = saving;
+	saveThemesButton.dataset.i18n = saving ? "image.loading" : "image.save";
+	saveThemesButton.textContent = t(saveThemesButton.dataset.i18n);
+}
+
+function openThemes() {
+	for (const input of themeInputs) input.checked = themes.includes(input.value);
+	updateThemesHint();
+	setEditing(true);
+	themeInputs[0].focus();
+}
+
+function closeThemes() {
+	setEditing(false);
+	editButton.focus();
+}
+
+// New themes: a new batch on them at once, whose first photo becomes the
+// photo of the day. The panel stays open until that photo has loaded. If no
+// batch comes, the panel says so and the themes stay as they were.
+async function saveThemes() {
+	const chosen = themeInputs.filter((input) => input.checked).map((input) => input.value);
+	if (!chosen.length || chosen.join() === themes.join()) {
+		closeThemes();
+		return;
+	}
+	setSavingThemes(true);
+	requestedAt = Date.now();
+	let photos;
+	try {
+		photos = await fetchPhotos(chosen);
+	} catch (error) {
+		console.warn("Could not load photos from Unsplash", error);
+		setSavingThemes(false);
+		themesError.hidden = false;
+		saveThemesButton.focus();
+		return;
+	}
+	themes = chosen;
+	save("image-themes", themes);
+	state = { day: today(), photos, index: 0, fetchedAt: requestedAt };
+	save("image", state);
+	trackDownload(photos[0]);
+	await loadImage(photos[0]);
+	setSavingThemes(false);
+	closeThemes();
+	await showPhoto();
+	showIllustrationIfEmpty();
+}
+
 export async function initUnsplash() {
+	themes = themesFrom(await load("image-themes", null));
 	// Not awaited: the page is shown without waiting for the network.
 	showTodaysPhoto(await load("image", null));
 
 	nextButton.addEventListener("click", showNextPhoto);
+	editButton.addEventListener("click", openThemes);
+	cancelThemesButton.addEventListener("click", closeThemes);
+	themesForm.addEventListener("change", updateThemesHint);
+	themesForm.addEventListener("submit", (event) => {
+		event.preventDefault();
+		saveThemes();
+	});
+	themesForm.addEventListener("keydown", (event) => {
+		if (event.key !== "Escape" || savingThemes) return;
+		event.preventDefault();
+		closeThemes();
+	});
 	onDayChange(async () => showTodaysPhoto(await load("image", null)));
 	// The photo chosen in another tab, never saved back.
 	onSavedElsewhere("image", null, (saved) => {
@@ -228,6 +340,11 @@ export async function initUnsplash() {
 		if (other?.day !== today()) return;
 		state = other;
 		showPhoto().then(showIllustrationIfEmpty);
+	});
+	// The themes chosen in another tab, never saved back; an open panel keeps
+	// its draft. That tab also chose the new photo, which shows here as well.
+	onSavedElsewhere("image-themes", null, (saved) => {
+		themes = themesFrom(saved);
 	});
 	onLanguageChange(() => {
 		if (shown) renderTexts();

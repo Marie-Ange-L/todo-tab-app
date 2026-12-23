@@ -369,7 +369,17 @@
 					</div>
 					<button
 						type="button"
-						class="image-next"
+						class="image-button image-edit"
+						id="image_edit"
+						title="Choose the image themes"
+						aria-label="Choose the image themes"
+						data-i18n-attr="title: image.edit, aria-label: image.edit"
+					>
+						<i class="fa-solid fa-pen" aria-hidden="true"></i>
+					</button>
+					<button
+						type="button"
+						class="image-button image-next"
 						id="image_next"
 						title="Another image"
 						aria-label="Another image"
@@ -377,6 +387,67 @@
 					>
 						<i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
 					</button>
+					<!-- The themes of the photos: Unsplash topics, by slug (their ids are in
+					     netlify/functions/unsplash.mjs). A draft, saved or dropped as a whole. -->
+					<form class="image-themes" id="image_themes" hidden novalidate>
+						<fieldset class="theme-list">
+							<legend data-i18n="image.themes">Image themes</legend>
+							<div class="theme-chips">
+								<label class="theme-chip">
+									<input type="checkbox" name="theme" value="wallpapers" />
+									<span data-i18n="image.topics.wallpapers">Wallpapers</span>
+								</label>
+								<label class="theme-chip">
+									<input type="checkbox" name="theme" value="nature" />
+									<span data-i18n="image.topics.nature">Nature</span>
+								</label>
+								<label class="theme-chip">
+									<input type="checkbox" name="theme" value="3d-renders" />
+									<span data-i18n="image.topics.3d-renders">3D renders</span>
+								</label>
+								<label class="theme-chip">
+									<input type="checkbox" name="theme" value="experimental" />
+									<span data-i18n="image.topics.experimental">Experimental</span>
+								</label>
+								<label class="theme-chip">
+									<input type="checkbox" name="theme" value="film" />
+									<span data-i18n="image.topics.film">Film</span>
+								</label>
+								<label class="theme-chip">
+									<input type="checkbox" name="theme" value="street-photography" />
+									<span data-i18n="image.topics.street-photography">Street photography</span>
+								</label>
+								<label class="theme-chip">
+									<input type="checkbox" name="theme" value="architecture-interior" />
+									<span data-i18n="image.topics.architecture-interior">Architecture &amp; interiors</span>
+								</label>
+								<label class="theme-chip">
+									<input type="checkbox" name="theme" value="textures-patterns" />
+									<span data-i18n="image.topics.textures-patterns">Textures &amp; patterns</span>
+								</label>
+								<label class="theme-chip">
+									<input type="checkbox" name="theme" value="travel" />
+									<span data-i18n="image.topics.travel">Travel</span>
+								</label>
+								<label class="theme-chip">
+									<input type="checkbox" name="theme" value="people" />
+									<span data-i18n="image.topics.people">People</span>
+								</label>
+							</div>
+						</fieldset>
+						<p class="themes-hint" id="themes_hint" hidden data-i18n="image.themesHint">Pick at least one theme.</p>
+						<p class="themes-error" id="themes_error" role="alert" hidden data-i18n="image.themesError">
+							Could not load new photos right now. Try again later.
+						</p>
+						<div class="dialog-actions image-themes-actions">
+							<button class="dialog-button" id="themes_cancel" type="button" data-i18n="image.cancel">
+								Cancel
+							</button>
+							<button class="dialog-button dialog-button-main" id="themes_save" type="submit" data-i18n="image.save">
+								Save
+							</button>
+						</div>
+					</form>
 				</div>
 			</main>
 		</div>
