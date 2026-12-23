@@ -131,7 +131,26 @@
 		"link": "View image on Unsplash (new tab)",
 		"alt": "Random Unsplash image",
 		"credit": "Photo by {author} on {unsplash}",
-		"next": "Another image"
+		"next": "Another image",
+		"edit": "Choose the image themes",
+		"themes": "Image themes",
+		"themesHint": "Pick at least one theme.",
+		"loading": "Loading…",
+		"themesError": "Could not load new photos right now. Try again later.",
+		"cancel": "Cancel",
+		"save": "Save",
+		"topics": {
+			"wallpapers": "Wallpapers",
+			"nature": "Nature",
+			"3d-renders": "3D renders",
+			"experimental": "Experimental",
+			"film": "Film",
+			"street-photography": "Street photography",
+			"architecture-interior": "Architecture & interiors",
+			"textures-patterns": "Textures & patterns",
+			"travel": "Travel",
+			"people": "People"
+		}
 	},
 	"footer": {
 		"website": "My Website (new tab)",

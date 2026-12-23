@@ -131,7 +131,26 @@
 		"link": "Voir l’image sur Unsplash (nouvel onglet)",
 		"alt": "Image Unsplash aléatoire",
 		"credit": "Photo de {author} sur {unsplash}",
-		"next": "Une autre image"
+		"next": "Une autre image",
+		"edit": "Choisir les thèmes des images",
+		"themes": "Thèmes des images",
+		"themesHint": "Choisis au moins un thème.",
+		"loading": "Chargement…",
+		"themesError": "Impossible de charger de nouvelles photos pour l’instant. Réessaie plus tard.",
+		"cancel": "Annuler",
+		"save": "Enregistrer",
+		"topics": {
+			"wallpapers": "Fonds d’écran",
+			"nature": "Nature",
+			"3d-renders": "Rendus 3D",
+			"experimental": "Expérimental",
+			"film": "Argentique",
+			"street-photography": "Photo de rue",
+			"architecture-interior": "Architecture & intérieurs",
+			"textures-patterns": "Textures & motifs",
+			"travel": "Voyage",
+			"people": "Personnes"
+		}
 	},
 	"footer": {
 		"website": "Mon site (nouvel onglet)",
