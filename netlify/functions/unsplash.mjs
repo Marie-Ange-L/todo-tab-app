@@ -2,17 +2,41 @@
 // from the UNSPLASH_ACCESS_KEY environment variable (set in Netlify's site
 // settings). Unsplash asks to keep the key confidential: it never reaches the
 // browser. Only what the card needs goes through, with fixed parameters: a
-// batch of photos, and the download event of a photo.
+// batch of photos on the themes the card offers, and the download event of a
+// photo.
 
 const API_URL = "https://api.unsplash.com";
-const KEYWORDS = ["art", "color", "graphic"];
 const BATCH_SIZE = 30; // the most the API sends at once
 const PHOTO_ID = /^[\w-]+$/;
 
-function batchUrl() {
+// The Unsplash topics the card offers (index.html lists them by slug), by id.
+const TOPICS = {
+	wallpapers: "bo8jQKTaE0Y",
+	nature: "6sMVjTLSkeQ",
+	"3d-renders": "CDwuwXJAbEw",
+	experimental: "qPYsDzvJOYc",
+	film: "hmenvQhUmxM",
+	"street-photography": "xHxYTMHLgOc",
+	"architecture-interior": "M8jVbLbTRws",
+	"textures-patterns": "iUIsnVtjB0Y",
+	travel: "Fzo3zuOHN6w",
+	people: "towJZFskpGg",
+};
+const DEFAULT_TOPICS = ["3d-renders", "experimental", "textures-patterns"];
+
+// The topics asked for ("?topics=nature,travel"), in the order of TOPICS, or
+// null if one is unknown. Without any, the card's default ones.
+function topicsOf(request) {
+	const asked = new URL(request.url).searchParams.get("topics");
+	const slugs = asked ? asked.split(",") : DEFAULT_TOPICS;
+	if (!slugs.every((slug) => Object.hasOwn(TOPICS, slug))) return null;
+	return Object.keys(TOPICS).filter((slug) => slugs.includes(slug));
+}
+
+function batchUrl(topics) {
 	const url = new URL("/photos/random", API_URL);
 	url.searchParams.set("count", BATCH_SIZE);
-	url.searchParams.set("query", KEYWORDS[Math.floor(Math.random() * KEYWORDS.length)]);
+	url.searchParams.set("topics", topics.map((slug) => TOPICS[slug]).join(","));
 	url.searchParams.set("content_filter", "high");
 	return url;
 }
@@ -34,10 +58,12 @@ export default async (request, context) => {
 	}
 	const { id } = context.params;
 	if (id !== undefined && !PHOTO_ID.test(id)) return fail(400, "Unknown photo");
+	const topics = id === undefined ? topicsOf(request) : null;
+	if (id === undefined && !topics) return fail(400, "Unknown topic");
 
 	let response;
 	try {
-		response = await fetch(id === undefined ? batchUrl() : downloadUrl(id, request), {
+		response = await fetch(id === undefined ? batchUrl(topics) : downloadUrl(id, request), {
 			headers: { Authorization: `Client-ID ${key}`, "Accept-Version": "v1" },
 		});
 	} catch (error) {
@@ -49,9 +75,10 @@ export default async (request, context) => {
 	for (const name of ["X-Ratelimit-Limit", "X-Ratelimit-Remaining"]) {
 		if (response.headers.has(name)) headers[name] = response.headers.get(name);
 	}
-	// A batch is shared by every visitor of the same minute: however often
-	// this is called, Unsplash gets at most one batch request a minute. A
-	// download event is never cached, so that each one counts.
+	// A batch is shared by every visitor who asks for the same themes in the
+	// same minute: however often this is called, Unsplash gets at most one
+	// request a minute for them. A download event is never cached, so that
+	// each one counts.
 	if (id === undefined && response.ok) headers["Netlify-CDN-Cache-Control"] = "public, durable, max-age=60";
 	return new Response(response.body, { status: response.status, headers });
 };
