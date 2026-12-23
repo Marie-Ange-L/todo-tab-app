@@ -1184,7 +1184,8 @@ h2 {
 	pointer-events: none;
 }
 
-.image-next {
+/* The pencil and the "another image" button, top right. */
+.image-button {
 	position: absolute;
 	top: 10px;
 	right: 10px;
@@ -1203,20 +1204,25 @@ h2 {
 	transition: opacity 0.3s ease;
 }
 
-.image-next:is(:hover, :focus-visible) {
+.image-edit {
+	right: 48px;
+	font-size: 13px;
+}
+
+.image-button:is(:hover, :focus-visible) {
 	background-color: rgba(var(--main-color));
 }
 
-.image-next:disabled {
+.image-button:disabled {
 	cursor: progress;
 }
 
-.unsplash-image-container:is(:hover, :focus-within) .image-next {
+.unsplash-image-container:is(:hover, :focus-within) .image-button {
 	opacity: 1;
 }
 
 /* The description shows on hover. Touch screens have no hover: there, it
-   and the button always show. */
+   and the buttons always show. */
 @media (hover: hover) {
 	.unsplash-image-container:not(:hover, :focus-within) #imageTitle {
 		display: none;
@@ -1224,9 +1230,130 @@ h2 {
 }
 
 @media (hover: none) {
-	.image-next {
+	.image-button {
 		opacity: 1;
 	}
+}
+
+/* Themes: a panel over the photo. The themes scroll if they don't fit, the
+   buttons stay at the bottom. */
+.image-themes {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px;
+	background-color: var(--background-color);
+}
+
+.theme-list {
+	flex: 1;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: none;
+	overflow-y: auto;
+}
+
+.theme-list legend {
+	margin-bottom: 10px;
+	padding: 0;
+	font-weight: 700;
+}
+
+.theme-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding: 2px; /* room for the focus ring */
+}
+
+/* A pill with a round check, as for the tasks. */
+.theme-chip {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px 4px 6px;
+	border: 1px solid rgba(var(--text-color));
+	border-radius: 999px;
+	background-color: #fff;
+	font-size: 13px;
+	line-height: 1.4;
+	cursor: pointer;
+	user-select: none;
+}
+
+.theme-chip:hover {
+	background-color: rgba(var(--main-color), 0.5);
+}
+
+.theme-chip:has(input:checked) {
+	background-color: rgba(var(--main-color));
+}
+
+.theme-chip input {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	border: 1px solid rgba(var(--text-color));
+	border-radius: 50%;
+	background: #fff center / 10px no-repeat;
+	appearance: none;
+	cursor: pointer;
+}
+
+.theme-chip input:checked {
+	background-color: rgba(var(--text-color));
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5 5 9l4.5-5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* The ring goes around the whole chip, not the small check. */
+.theme-chip input:focus-visible {
+	outline: none;
+}
+
+.theme-chip:has(input:focus-visible) {
+	outline: 2px solid rgba(var(--text-color));
+	outline-offset: 1px;
+}
+
+.themes-hint,
+.themes-error {
+	margin: 0;
+	font-size: 13px;
+}
+
+.themes-hint {
+	color: rgba(var(--text-color), 0.7);
+}
+
+.themes-error {
+	font-weight: 700;
+}
+
+.image-themes-actions {
+	flex: none;
+}
+
+.image-themes-actions .dialog-button {
+	flex: 1;
+	padding: 0 10px;
+}
+
+.image-themes-actions .dialog-button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* While the photos on the new themes load. */
+.image-themes[aria-busy="true"] :is(.theme-chip, .theme-chip input, .dialog-button) {
+	cursor: progress;
+}
+
+.image-themes[aria-busy="true"] .dialog-button-main:disabled {
+	opacity: 1;
 }
 
 .unsplash-image-container .image-info a {
