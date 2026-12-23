@@ -2,7 +2,8 @@
 // the next one. Photos come 30 at a time, so a new day or a click rarely
 // costs a request for a batch: the requests an hour of the API key (50 in
 // demo mode, 1000 in production) are shared by every visitor of the site.
-// Once a photo has been shown, the last one stays if the next cannot load.
+// If no photo can be shown (no network, no request left), the card shows an
+// illustration; once a photo has been shown, the last one stays.
 
 import { load, save, onSavedElsewhere } from "../storage.js";
 import { t, onLanguageChange } from "../i18n.js";
@@ -16,8 +17,9 @@ const REQUEST_INTERVAL = 60_000; // at most one request a minute, however often 
 const UNSPLASH_URL = "https://unsplash.com/";
 const APP_NAME = "todo_tab_app"; // in the links to Unsplash, as its guidelines ask
 
+const card = document.getElementById("image_card");
 const linkEl = document.getElementById("image_link");
-const imageEl = document.getElementById("unsplashImage");
+let imageEl = document.getElementById("unsplashImage"); // replaced by each new photo
 const infoEl = document.getElementById("image_info");
 const titleEl = document.getElementById("imageTitle");
 const creditEl = document.getElementById("imageAuthor");
@@ -115,7 +117,8 @@ function renderTexts() {
 }
 
 // The photo of the day, once it has loaded: until then the card keeps what
-// it shows, and it keeps it if the photo cannot load.
+// it shows, and it keeps it if the photo cannot load. The new photo fades in
+// over the last one, which stays below until then.
 async function showPhoto() {
 	const photo = state?.photos[state.index];
 	if (!photo || photo.url === shown?.url) return;
@@ -129,11 +132,26 @@ async function showPhoto() {
 	}
 	if (photo !== state?.photos[state.index]) return; // another photo was asked for meanwhile
 
+	const previous = imageEl;
+	previous.removeAttribute("id");
+	image.id = "unsplashImage";
+	previous.after(image);
+	imageEl = image;
 	shown = photo;
-	imageEl.src = photo.url;
 	linkEl.href = photo.pageUrl;
 	renderTexts();
 	infoEl.hidden = false;
+	card.classList.add("has-photo");
+	card.classList.remove("is-empty");
+	if (!reducedMotion.matches) {
+		await image.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" }).finished;
+	}
+	previous.remove();
+}
+
+// Once the card has tried, the illustration if it has no photo to show.
+function showIllustrationIfEmpty() {
+	card.classList.toggle("is-empty", !shown);
 }
 
 /* Choosing the photo
@@ -173,6 +191,7 @@ async function showTodaysPhoto(saved) {
 		await nextPhoto();
 	}
 	await showPhoto();
+	showIllustrationIfEmpty();
 }
 
 async function showNextPhoto() {
@@ -185,6 +204,7 @@ async function showNextPhoto() {
 	nextButton.disabled = true;
 	await nextPhoto();
 	await showPhoto();
+	showIllustrationIfEmpty();
 	nextButton.disabled = false;
 }
 
@@ -199,7 +219,7 @@ export async function initUnsplash() {
 		const other = fromSaved(saved);
 		if (other?.day !== today()) return;
 		state = other;
-		showPhoto();
+		showPhoto().then(showIllustrationIfEmpty);
 	});
 	onLanguageChange(() => {
 		if (shown) renderTexts();

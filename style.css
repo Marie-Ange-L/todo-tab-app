@@ -1140,18 +1140,35 @@ h2 {
 	overflow: hidden;
 }
 
+/* When no photo can be shown (no network, no request left). Framed on the
+   sun, whatever the shape of the card. */
+.unsplash-image-container.is-empty {
+	background: url("image-fallback.svg") 67% 40% / cover;
+}
+
 /* The link fills the card, so the image never dictates the card's height. */
 .unsplash-image-container .image-link {
 	position: absolute;
 	inset: 0;
 }
 
+/* A new photo fades in over the last one. */
 .unsplash-image-container img {
-	display: block;
+	position: absolute;
+	inset: 0;
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 	object-position: center;
+}
+
+/* Without a photo there is nothing to open. */
+.unsplash-image-container:not(.has-photo) .image-link {
+	pointer-events: none;
+}
+
+.unsplash-image-container:not(.has-photo) img {
+	visibility: hidden;
 }
 
 /* Over the photo, but a click on the description still opens it. */
