@@ -26,7 +26,7 @@ const creditEl = document.getElementById("imageAuthor");
 const nextButton = document.getElementById("image_next");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-// { day, photos: [{ url, description, author, authorUrl, pageUrl }], index, fetchedAt }:
+// { day, photos: [{ url, description, author, authorUrl, pageUrl, downloadUrl }], index, fetchedAt }:
 // the last batch, and the photo of the day in it. Saved so that every tab
 // shows the same photo.
 let state = null;
@@ -57,13 +57,18 @@ function fromApi(photo) {
 		author: user.name.trim(),
 		authorUrl: withReferral(user.links.html),
 		pageUrl: withReferral(links.html),
+		downloadUrl: isWebUrl(links.download_location) ? links.download_location : null,
 	};
 }
 
 function fromSaved(saved) {
 	const photos = (Array.isArray(saved?.photos) ? saved.photos : [])
 		.filter((photo) => [photo?.url, photo?.authorUrl, photo?.pageUrl].every(isWebUrl) && isText(photo.author))
-		.map((photo) => ({ ...photo, description: isText(photo.description) ? photo.description : null }));
+		.map((photo) => ({
+			...photo,
+			description: isText(photo.description) ? photo.description : null,
+			downloadUrl: isWebUrl(photo.downloadUrl) ? photo.downloadUrl : null,
+		}));
 	if (!photos.length) return null;
 	const { index } = saved;
 	return {
@@ -86,6 +91,15 @@ async function fetchPhotos() {
 	const photos = (await response.json()).map(fromApi).filter(Boolean);
 	if (!photos.length) throw new Error("Unsplash sent no usable photo");
 	return photos;
+}
+
+// Tells Unsplash that the photo is used, as its guidelines ask of apps that
+// set a photo as a background: its photographer sees it in their downloads.
+function trackDownload(photo) {
+	if (!photo.downloadUrl) return;
+	const url = new URL(photo.downloadUrl); // its ixid must be kept
+	url.searchParams.set("client_id", ACCESS_KEY);
+	fetch(url).catch((error) => console.warn("Could not tell Unsplash about the photo", error));
 }
 
 /* Card
@@ -157,9 +171,10 @@ function showIllustrationIfEmpty() {
 /* Choosing the photo
    ========================================================================== */
 
-// Moves to the next photo of the batch and saves it as the photo of the day.
-// Past the end of the batch comes a new one, unless a request was made less
-// than a minute ago or fails: then the batch starts over.
+// Moves to the next photo of the batch and saves it as the photo of the day
+// (only the tab that chooses it tells Unsplash). Past the end of the batch
+// comes a new one, unless a request was made less than a minute ago or
+// fails: then the batch starts over.
 async function nextPhoto() {
 	const next = (state?.index ?? -1) + 1;
 	const lastRequest = Math.max(state?.fetchedAt ?? 0, requestedAt);
@@ -180,6 +195,7 @@ async function nextPhoto() {
 		}
 	}
 	save("image", state);
+	trackDownload(state.photos[state.index]);
 }
 
 // The saved photo, if it is today's (another tab may have chosen it already),
