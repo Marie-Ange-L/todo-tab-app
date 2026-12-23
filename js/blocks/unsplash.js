@@ -1,58 +1,243 @@
-// Random Unsplash image, with its description and author.
+// Image of the day from Unsplash, the same in every tab, with a button for
+// the next one. Photos come 30 at a time, so a new day or a click rarely
+// costs a request for a batch: the requests an hour of the API key (50 in
+// demo mode, 1000 in production) are shared by every visitor of the site.
+// If no photo can be shown (no network, no request left), the card shows an
+// illustration; once a photo has been shown, the last one stays.
 
+import { load, save, onSavedElsewhere } from "../storage.js";
 import { t, onLanguageChange } from "../i18n.js";
+import { onDayChange } from "../clock.js";
 
-const API_URL = "https://api.unsplash.com/photos/random/";
+const API_URL = "https://api.unsplash.com/photos/random";
 const ACCESS_KEY = "7r9FtuBLZzMDqHTSzzqyf6daGqHGxXfMwbyupzu-Geo";
 const KEYWORDS = ["art", "color", "graphic"];
+const BATCH_SIZE = 30; // the most the API sends at once
+const REQUEST_INTERVAL = 60_000; // at most one request a minute, however often the button is clicked
+const UNSPLASH_URL = "https://unsplash.com/";
+const APP_NAME = "todo_tab_app"; // in the links to Unsplash, as its guidelines ask
 
-const imageEl = document.getElementById("unsplashImage");
+const card = document.getElementById("image_card");
+const linkEl = document.getElementById("image_link");
+let imageEl = document.getElementById("unsplashImage"); // replaced by each new photo
+const infoEl = document.getElementById("image_info");
 const titleEl = document.getElementById("imageTitle");
-const authorEl = document.getElementById("imageAuthor");
+const creditEl = document.getElementById("imageAuthor");
+const nextButton = document.getElementById("image_next");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-let photo = null; // the image shown, kept to translate its credit
+// { day, photos: [{ url, description, author, authorUrl, pageUrl, downloadUrl }], index, fetchedAt }:
+// the last batch, and the photo of the day in it. Saved so that every tab
+// shows the same photo.
+let state = null;
+let shown = null; // the photo on screen
+let requestedAt = 0; // the last request of this tab, even one that failed
 
-function capitalizeFirstLetter(string) {
-	return string.charAt(0).toUpperCase() + string.slice(1);
+const today = () => new Date().toDateString();
+const isWebUrl = (value) => typeof value === "string" && value.startsWith("https://");
+const isText = (value) => typeof value === "string" && value.trim() !== "";
+
+function withReferral(url) {
+	const link = new URL(url);
+	link.searchParams.set("utm_source", APP_NAME);
+	link.searchParams.set("utm_medium", "referral");
+	return link.href;
 }
 
-// "By: <author> on Unsplash", built without innerHTML: the author's name
-// comes from the API.
-function renderCredit() {
-	if (!photo) return;
+// What the card needs from a photo of the API, or null if something is missing.
+function fromApi(photo) {
+	const { urls, links, user } = photo ?? {};
+	if (![urls?.regular, links?.html, user?.links?.html].every(isWebUrl)) return null;
+	if (!isText(user.name)) return null;
+	// Many photos have no description.
+	const description = [photo.alt_description, photo.description].find(isText)?.trim();
+	return {
+		url: urls.regular,
+		description: description ? description.charAt(0).toUpperCase() + description.slice(1) : null,
+		author: user.name.trim(),
+		authorUrl: withReferral(user.links.html),
+		pageUrl: withReferral(links.html),
+		downloadUrl: isWebUrl(links.download_location) ? links.download_location : null,
+	};
+}
+
+function fromSaved(saved) {
+	const photos = (Array.isArray(saved?.photos) ? saved.photos : [])
+		.filter((photo) => [photo?.url, photo?.authorUrl, photo?.pageUrl].every(isWebUrl) && isText(photo.author))
+		.map((photo) => ({
+			...photo,
+			description: isText(photo.description) ? photo.description : null,
+			downloadUrl: isWebUrl(photo.downloadUrl) ? photo.downloadUrl : null,
+		}));
+	if (!photos.length) return null;
+	const { index } = saved;
+	return {
+		day: saved.day,
+		photos,
+		index: Number.isInteger(index) && index >= 0 && index < photos.length ? index : 0,
+		fetchedAt: Number(saved.fetchedAt) || 0,
+	};
+}
+
+async function fetchPhotos() {
+	const params = new URLSearchParams({
+		client_id: ACCESS_KEY,
+		count: BATCH_SIZE,
+		query: KEYWORDS[Math.floor(Math.random() * KEYWORDS.length)],
+		content_filter: "high",
+	});
+	const response = await fetch(`${API_URL}?${params}`);
+	if (!response.ok) throw new Error(`Unsplash answered ${response.status}`);
+	const photos = (await response.json()).map(fromApi).filter(Boolean);
+	if (!photos.length) throw new Error("Unsplash sent no usable photo");
+	return photos;
+}
+
+// Tells Unsplash that the photo is used, as its guidelines ask of apps that
+// set a photo as a background: its photographer sees it in their downloads.
+function trackDownload(photo) {
+	if (!photo.downloadUrl) return;
+	const url = new URL(photo.downloadUrl); // its ixid must be kept
+	url.searchParams.set("client_id", ACCESS_KEY);
+	fetch(url).catch((error) => console.warn("Could not tell Unsplash about the photo", error));
+}
+
+/* Card
+   ========================================================================== */
+
+function createLink(text, href) {
 	const link = document.createElement("a");
-	link.href = photo.imageUrl;
+	link.href = href;
 	link.target = "_blank";
-	link.textContent = "Unsplash";
-	authorEl.replaceChildren(`${t("image.credit", { author: photo.author })} `, link);
+	link.textContent = text;
+	return link;
 }
 
-async function loadImage() {
+// "Photo by <author> on <Unsplash>", both linked, as Unsplash asks.
+function renderCredit() {
+	const links = {
+		author: [shown.author, shown.authorUrl],
+		unsplash: ["Unsplash", withReferral(UNSPLASH_URL)],
+	};
+	const parts = t("image.credit").split(/\{(\w+)\}/);
+	creditEl.replaceChildren(...parts.map((part, i) => (i % 2 ? createLink(...links[part]) : part)));
+}
+
+function renderTexts() {
+	imageEl.alt = shown.description ?? t("image.alt");
+	titleEl.textContent = shown.description ?? "";
+	titleEl.hidden = !shown.description;
+	renderCredit();
+}
+
+// The photo of the day, once it has loaded: until then the card keeps what
+// it shows, and it keeps it if the photo cannot load. The new photo fades in
+// over the last one, which stays below until then.
+async function showPhoto() {
+	const photo = state?.photos[state.index];
+	if (!photo || photo.url === shown?.url) return;
+	const image = new Image();
+	image.src = photo.url;
 	try {
-		const keyword = KEYWORDS[Math.floor(Math.random() * KEYWORDS.length)];
-		const response = await fetch(
-			`${API_URL}?client_id=${ACCESS_KEY}&license=free&query=${keyword}`
-		);
-		if (!response.ok) {
-			throw new Error("Failed to fetch random image");
-		}
-		const data = await response.json();
-
-		const title = capitalizeFirstLetter(data.alt_description);
-		photo = { imageUrl: data.urls.regular, author: data.user.name };
-
-		imageEl.src = photo.imageUrl;
-		imageEl.alt = title;
-		titleEl.textContent = title;
-		renderCredit();
-		imageEl.parentElement.href = data.links.html;
-	} catch (error) {
-		console.error("Error fetching random image:", error);
+		await image.decode();
+	} catch {
+		console.warn("Could not load the photo", photo.url);
+		return;
 	}
+	if (photo !== state?.photos[state.index]) return; // another photo was asked for meanwhile
+
+	const previous = imageEl;
+	previous.removeAttribute("id");
+	image.id = "unsplashImage";
+	previous.after(image);
+	imageEl = image;
+	shown = photo;
+	linkEl.href = photo.pageUrl;
+	renderTexts();
+	infoEl.hidden = false;
+	card.classList.add("has-photo");
+	card.classList.remove("is-empty");
+	if (!reducedMotion.matches) {
+		await image.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" }).finished;
+	}
+	previous.remove();
 }
 
-export function initUnsplash() {
-	imageEl.alt = t("image.alt");
-	onLanguageChange(renderCredit);
-	loadImage(); // not awaited: the page is shown without waiting for the network
+// Once the card has tried, the illustration if it has no photo to show.
+function showIllustrationIfEmpty() {
+	card.classList.toggle("is-empty", !shown);
+}
+
+/* Choosing the photo
+   ========================================================================== */
+
+// Moves to the next photo of the batch and saves it as the photo of the day
+// (only the tab that chooses it tells Unsplash). Past the end of the batch
+// comes a new one, unless a request was made less than a minute ago or
+// fails: then the batch starts over.
+async function nextPhoto() {
+	const next = (state?.index ?? -1) + 1;
+	const lastRequest = Math.max(state?.fetchedAt ?? 0, requestedAt);
+	if (state && next < state.photos.length) {
+		state = { ...state, day: today(), index: next };
+	} else if (Date.now() - lastRequest < REQUEST_INTERVAL) {
+		if (!state) return; // nothing to show
+		state = { ...state, day: today(), index: 0 };
+	} else {
+		requestedAt = Date.now();
+		try {
+			state = { day: today(), photos: await fetchPhotos(), index: 0, fetchedAt: requestedAt };
+		} catch (error) {
+			console.warn("Could not load photos from Unsplash", error);
+			if (!state) return;
+			// The other tabs wait a minute too before they try again.
+			state = { ...state, day: today(), index: 0, fetchedAt: requestedAt };
+		}
+	}
+	save("image", state);
+	trackDownload(state.photos[state.index]);
+}
+
+// The saved photo, if it is today's (another tab may have chosen it already),
+// or else the next one.
+async function showTodaysPhoto(saved) {
+	state = fromSaved(saved);
+	if (state?.day !== today()) {
+		showPhoto(); // the last one, until today's is chosen
+		await nextPhoto();
+	}
+	await showPhoto();
+	showIllustrationIfEmpty();
+}
+
+async function showNextPhoto() {
+	if (!reducedMotion.matches) {
+		nextButton.firstElementChild.animate([{ rotate: "0turn" }, { rotate: "1turn" }], {
+			duration: 500,
+			easing: "ease-in-out",
+		});
+	}
+	nextButton.disabled = true;
+	await nextPhoto();
+	await showPhoto();
+	showIllustrationIfEmpty();
+	nextButton.disabled = false;
+}
+
+export async function initUnsplash() {
+	// Not awaited: the page is shown without waiting for the network.
+	showTodaysPhoto(await load("image", null));
+
+	nextButton.addEventListener("click", showNextPhoto);
+	onDayChange(async () => showTodaysPhoto(await load("image", null)));
+	// The photo chosen in another tab, never saved back.
+	onSavedElsewhere("image", null, (saved) => {
+		const other = fromSaved(saved);
+		if (other?.day !== today()) return;
+		state = other;
+		showPhoto().then(showIllustrationIfEmpty);
+	});
+	onLanguageChange(() => {
+		if (shown) renderTexts();
+	});
 }
