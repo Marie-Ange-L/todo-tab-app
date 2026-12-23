@@ -1,20 +1,16 @@
-// "About this app" modal, opened from the footer.
+// "About this app" window, opened from the footer. A native <dialog>: Escape
+// closes it and the page behind is out of reach. A click outside, × and OK
+// close it too; the focus then goes back to what opened it.
+
+import { closeOnClickOutside } from "../dialog.js";
 
 const aboutLink = document.getElementById("aboutLink");
-const modalEl = document.getElementById("aboutModal");
-const closeButtons = [
-	document.getElementById("closeModal"),
-	document.getElementById("modalOkButton"),
-];
+const dialog = document.getElementById("about_dialog");
 
 export function initAboutModal() {
 	aboutLink.addEventListener("click", (event) => {
 		event.preventDefault();
-		modalEl.style.display = "block";
+		dialog.showModal();
 	});
-	closeButtons.forEach((button) =>
-		button.addEventListener("click", () => {
-			modalEl.style.display = "none";
-		})
-	);
+	closeOnClickOutside(dialog);
 }

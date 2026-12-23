@@ -161,5 +161,9 @@
 		"spotify": "Playlist Deep Focus sur Spotify (nouvel onglet)",
 		"github": "Mon profil GitHub (nouvel onglet)",
 		"linkedin": "Mon profil LinkedIn (nouvel onglet)"
+	},
+	"about": {
+		"title": "À propos de Todo Tab App",
+		"close": "Fermer"
 	}
 }
