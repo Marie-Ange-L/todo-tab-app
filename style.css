@@ -1184,7 +1184,7 @@ h2 {
 	pointer-events: none;
 }
 
-/* The pencil and the "another image" button, top right. */
+/* The pencil top right, the arrows in the middle of the sides. */
 .image-button {
 	position: absolute;
 	top: 10px;
@@ -1205,7 +1205,6 @@ h2 {
 }
 
 .image-edit {
-	right: 48px;
 	font-size: 13px;
 }
 
@@ -1213,7 +1212,52 @@ h2 {
 	background-color: rgba(var(--main-color));
 }
 
-.image-button:disabled {
+/* The arrows: bare chevrons, light with a shadow so that they show on any
+   photo. */
+.image-arrow {
+	top: 50%;
+	right: 4px;
+	width: 36px;
+	height: 48px;
+	border: none;
+	border-radius: 8px;
+	color: #fff;
+	font-size: 22px;
+	translate: 0 -50%;
+	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.image-arrow,
+.image-arrow:is(:hover, :focus-visible) {
+	background: none;
+}
+
+.image-previous {
+	right: auto;
+	left: 4px;
+}
+
+.image-arrow:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: -4px;
+}
+
+.image-arrow i {
+	transition: scale 0.2s ease;
+}
+
+.image-arrow:hover:not([aria-disabled="true"]) i {
+	scale: 1.2;
+}
+
+/* Nothing before the first photo of the batch. */
+.image-arrow[aria-disabled="true"] {
+	color: rgba(255, 255, 255, 0.4);
+	cursor: default;
+}
+
+/* While the photo an arrow asked for loads. */
+.unsplash-image-container[aria-busy="true"] .image-arrow {
 	cursor: progress;
 }
 
