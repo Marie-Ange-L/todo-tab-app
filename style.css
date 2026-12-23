@@ -1022,6 +1022,7 @@ h2 {
 .notes-text {
 	--notes-line: 22px;
 	--notes-padding: 14px;
+	position: relative;
 	flex: 1;
 	display: grid;
 	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -1090,6 +1091,44 @@ h2 {
 
 .notes-view a:hover {
 	background-color: rgba(var(--notes-color), 0.15);
+}
+
+/* Opens the address with the caret in it, while the notes are edited. Placed
+   by js/blocks/notes.js; dark, like the todo's undo toast. */
+.notes-open {
+	position: absolute;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 10px;
+	border-radius: 8px;
+	background-color: rgba(var(--text-color));
+	color: var(--background-color);
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 16px;
+	text-decoration: none;
+	white-space: nowrap;
+	box-shadow: 0 4px 12px rgba(var(--text-color), 0.3);
+}
+
+.notes-open[hidden] {
+	display: none;
+}
+
+.notes-open i {
+	color: rgba(var(--notes-color));
+	font-size: 11px;
+}
+
+.notes-open:hover {
+	background-color: rgba(var(--text-color), 0.85);
+}
+
+.notes-open:focus-visible {
+	outline: 2px solid rgba(var(--notes-color));
+	outline-offset: 2px;
 }
 
 /* Unsplash image

@@ -123,7 +123,9 @@
 	},
 	"notes": {
 		"title": "Notes",
-		"placeholder": "À quoi tu penses\u00a0?"
+		"placeholder": "À quoi tu penses\u00a0?",
+		"open": "Ouvrir",
+		"openLink": "Ouvrir {address} (nouvel onglet)"
 	},
 	"image": {
 		"link": "Voir l’image sur Unsplash (nouvel onglet)",
