@@ -1015,23 +1015,37 @@ h2 {
 	color: rgba(var(--notes-color));
 }
 
+/* The field and its view (see js/blocks/notes.js) share one grid cell and lay
+   out their text the same way. The field sets the height and scrolls. */
 .notes-text {
+	--notes-line: 18px;
+	--notes-padding: 5px;
 	flex: 1;
-	display: flex;
+	display: grid;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	min-height: 0;
 	padding: 8px;
 }
 
-.notes-container textarea {
-	flex: 1;
-	width: 100%;
+.notes-container textarea,
+.notes-view {
+	grid-area: 1 / 1;
 	min-height: 180px;
-	padding: 5px;
+	margin: 0;
+	padding: var(--notes-padding);
 	border: none;
+	font: inherit;
+	line-height: var(--notes-line);
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+	overflow: hidden;
+}
+
+.notes-container textarea {
 	border-radius: 2px;
 	color: inherit;
-	font: inherit;
-	line-height: 18px;
 	resize: none;
+	overflow-y: auto;
 }
 
 .notes-container textarea::placeholder {
@@ -1040,6 +1054,37 @@ h2 {
 
 .notes-container textarea:focus {
 	outline: none;
+}
+
+/* Until the notes are edited, the view's text and links show instead of the
+   field's. */
+.notes-container textarea:not(:focus) {
+	color: transparent;
+}
+
+.notes-container textarea:focus + .notes-view {
+	visibility: hidden;
+}
+
+/* --notes-scrollbar: the width of the field's scrollbar, if it has one (set
+   by js/blocks/notes.js), so that the view wraps the text at the same place. */
+.notes-view {
+	padding-right: calc(var(--notes-padding) + var(--notes-scrollbar, 0px));
+	pointer-events: none;
+	contain: size;
+}
+
+.notes-view a {
+	border-radius: 2px;
+	color: inherit;
+	text-decoration-color: rgba(var(--notes-color));
+	text-decoration-thickness: 2px;
+	text-underline-offset: 2px;
+	pointer-events: auto;
+}
+
+.notes-view a:hover {
+	background-color: rgba(var(--notes-color), 0.15);
 }
 
 /* Unsplash image
@@ -1456,6 +1501,7 @@ footer .social-links a:is(:hover, :focus-visible) i {
 	.todo-add input,
 	.todo-editor,
 	.notes-container textarea,
+	.notes-view,
 	.shortcut-field input {
 		font-size: 16px;
 	}
