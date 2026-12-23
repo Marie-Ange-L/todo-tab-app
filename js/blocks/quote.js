@@ -1,7 +1,7 @@
 // Quote of the day, drawn at random from quotes.json and kept until midnight
 // (a button draws another one). The text is split into two balanced lines.
 
-import { load, save } from "../storage.js";
+import { load, save, onSavedElsewhere } from "../storage.js";
 import { t, onLanguageChange } from "../i18n.js";
 import { onDayChange } from "../clock.js";
 
@@ -105,18 +105,28 @@ async function nextQuote() {
 	}
 }
 
-export async function initQuote() {
+// Today's quote, if a tab drew it already: every tab shows the same one.
+async function showTodaysQuote() {
 	const saved = await load("quote", null);
 	if (saved?.day === today()) {
 		current = saved;
 		show(current);
 	} else {
-		showMessage("quote.loading");
+		if (!current) showMessage("quote.loading");
 		drawQuote(); // not awaited: the page is shown without waiting for the network
 	}
+}
+
+export async function initQuote() {
+	await showTodaysQuote();
 
 	nextButton.addEventListener("click", nextQuote);
-	onDayChange(drawQuote);
+	onDayChange(showTodaysQuote);
+	onSavedElsewhere("quote", null, (saved) => {
+		if (saved?.day !== today()) return;
+		current = saved;
+		show(current);
+	});
 	// The quotes stay in English; a message is tried again in the new language.
 	onLanguageChange(() => {
 		if (!current) drawQuote();
