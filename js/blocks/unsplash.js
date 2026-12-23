@@ -4,15 +4,13 @@
 // demo mode, 1000 in production) are shared by every visitor of the site.
 // If no photo can be shown (no network, no request left), the card shows an
 // illustration; once a photo has been shown, the last one stays.
+// The requests go through the site's function, which holds the access key.
 
 import { load, save, onSavedElsewhere } from "../storage.js";
 import { t, onLanguageChange } from "../i18n.js";
 import { onDayChange } from "../clock.js";
 
-const API_URL = "https://api.unsplash.com/photos/random";
-const ACCESS_KEY = "7r9FtuBLZzMDqHTSzzqyf6daGqHGxXfMwbyupzu-Geo";
-const KEYWORDS = ["art", "color", "graphic"];
-const BATCH_SIZE = 30; // the most the API sends at once
+const API_URL = "/api/unsplash"; // netlify/functions/unsplash.mjs
 const REQUEST_INTERVAL = 60_000; // at most one request a minute, however often the button is clicked
 const UNSPLASH_URL = "https://unsplash.com/";
 const APP_NAME = "todo_tab_app"; // in the links to Unsplash, as its guidelines ask
@@ -79,14 +77,9 @@ function fromSaved(saved) {
 	};
 }
 
+// 30 photos on the card's themes, chosen by the function.
 async function fetchPhotos() {
-	const params = new URLSearchParams({
-		client_id: ACCESS_KEY,
-		count: BATCH_SIZE,
-		query: KEYWORDS[Math.floor(Math.random() * KEYWORDS.length)],
-		content_filter: "high",
-	});
-	const response = await fetch(`${API_URL}?${params}`);
+	const response = await fetch(`${API_URL}/photos/random`);
 	if (!response.ok) throw new Error(`Unsplash answered ${response.status}`);
 	const photos = (await response.json()).map(fromApi).filter(Boolean);
 	if (!photos.length) throw new Error("Unsplash sent no usable photo");
@@ -97,9 +90,8 @@ async function fetchPhotos() {
 // set a photo as a background: its photographer sees it in their downloads.
 function trackDownload(photo) {
 	if (!photo.downloadUrl) return;
-	const url = new URL(photo.downloadUrl); // its ixid must be kept
-	url.searchParams.set("client_id", ACCESS_KEY);
-	fetch(url).catch((error) => console.warn("Could not tell Unsplash about the photo", error));
+	const { pathname, search } = new URL(photo.downloadUrl); // /photos/<id>/download?ixid=…
+	fetch(`${API_URL}${pathname}${search}`).catch((error) => console.warn("Could not tell Unsplash about the photo", error));
 }
 
 /* Card
