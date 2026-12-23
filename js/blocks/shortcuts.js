@@ -3,6 +3,7 @@
 
 import { load, save, onSavedElsewhere } from "../storage.js";
 import { t, translate, onLanguageChange } from "../i18n.js";
+import { closeOnClickOutside } from "../dialog.js";
 import { ICONS, DEFAULT_ICON, guessIcon } from "./shortcut-icons.js";
 
 // Shown until the user saves their own; their names follow the language.
@@ -272,26 +273,7 @@ export async function initShortcuts() {
 		iconButton(row).focus();
 	});
 
-	// A click on the backdrop closes the dialog. It must start there too, so
-	// that selecting text and releasing the mouse outside doesn't close it.
-	const isOutside = (event) => {
-		const box = dialog.getBoundingClientRect();
-		return (
-			event.target === dialog &&
-			(event.clientX < box.left ||
-				event.clientX > box.right ||
-				event.clientY < box.top ||
-				event.clientY > box.bottom)
-		);
-	};
-	let pressedOutside = false;
-	dialog.addEventListener("pointerdown", (event) => {
-		pressedOutside = isOutside(event);
-	});
-	dialog.addEventListener("click", (event) => {
-		if (pressedOutside && isOutside(event)) dialog.close();
-		pressedOutside = false;
-	});
+	closeOnClickOutside(dialog);
 
 	onLanguageChange(() => {
 		renderGrid();
