@@ -355,17 +355,18 @@
 				</div>
 				<div class="container unsplash-image-container">
 					<a
-						href="#"
+						class="image-link"
+						id="image_link"
 						title="View image on Unsplash (new tab)"
 						data-i18n-attr="title: image.link"
 						target="_blank"
 					>
-						<img id="unsplashImage" src="" alt="Random Unsplash image" />
-						<div class="image-info">
-							<p id="imageTitle"></p>
-							<p id="imageAuthor"></p>
-						</div>
+						<img id="unsplashImage" alt="" />
 					</a>
+					<div class="image-info" id="image_info" hidden>
+						<p id="imageTitle"></p>
+						<p id="imageAuthor"></p>
+					</div>
 				</div>
 			</main>
 		</div>

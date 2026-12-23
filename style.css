@@ -1141,7 +1141,7 @@ h2 {
 }
 
 /* The link fills the card, so the image never dictates the card's height. */
-.unsplash-image-container > a {
+.unsplash-image-container .image-link {
 	position: absolute;
 	inset: 0;
 }
@@ -1154,6 +1154,7 @@ h2 {
 	object-position: center;
 }
 
+/* Over the photo, but a click on the description still opens it. */
 .unsplash-image-container .image-info {
 	position: absolute;
 	bottom: 0;
@@ -1164,6 +1165,7 @@ h2 {
 	color: var(--background-color);
 	opacity: 0;
 	transition: opacity 0.3s ease;
+	pointer-events: none;
 }
 
 .unsplash-image-container:is(:hover, :focus-within) .image-info {
@@ -1179,6 +1181,7 @@ h2 {
 
 .unsplash-image-container .image-info a {
 	color: var(--background-color);
+	pointer-events: auto;
 }
 
 .unsplash-image-container .image-info a:hover {
