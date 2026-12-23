@@ -1,20 +1,44 @@
-// "About this app" modal, opened from the footer.
+// "About this app" window, opened from the footer. A native <dialog>: Escape
+// closes it and the page behind is out of reach. A click outside, × and OK
+// close it too; the focus then goes back to what opened it.
+// It tells how to make the app the home page, with its address to copy.
 
-const aboutLink = document.getElementById("aboutLink");
-const modalEl = document.getElementById("aboutModal");
-const closeButtons = [
-	document.getElementById("closeModal"),
-	document.getElementById("modalOkButton"),
-];
+import { t } from "../i18n.js";
+import { closeOnClickOutside } from "../dialog.js";
+
+const COPIED_FOR = 2000; // how long the button says the address was copied
+
+const openButton = document.getElementById("about_open");
+const dialog = document.getElementById("about_dialog");
+const addressEl = document.getElementById("about_address");
+const copyButton = document.getElementById("about_copy");
+
+let copiedTimer;
+
+// The label follows the language, even while it says "Copied!".
+function setCopyLabel(key) {
+	copyButton.dataset.i18n = key;
+	copyButton.textContent = t(key);
+}
+
+async function copyAddress() {
+	try {
+		await navigator.clipboard.writeText(addressEl.textContent);
+	} catch {
+		// No clipboard (refused, or an older browser): the address is selected,
+		// ready to copy by hand.
+		getSelection().selectAllChildren(addressEl);
+		return;
+	}
+	setCopyLabel("about.copied");
+	clearTimeout(copiedTimer);
+	copiedTimer = setTimeout(() => setCopyLabel("about.copy"), COPIED_FOR);
+}
 
 export function initAboutModal() {
-	aboutLink.addEventListener("click", (event) => {
-		event.preventDefault();
-		modalEl.style.display = "block";
-	});
-	closeButtons.forEach((button) =>
-		button.addEventListener("click", () => {
-			modalEl.style.display = "none";
-		})
-	);
+	// This page's address, wherever the app is served from.
+	addressEl.textContent = location.origin + location.pathname;
+	openButton.addEventListener("click", () => dialog.showModal());
+	copyButton.addEventListener("click", copyAddress);
+	closeOnClickOutside(dialog);
 }

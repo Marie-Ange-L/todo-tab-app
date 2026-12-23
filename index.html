@@ -47,6 +47,7 @@
 		<link rel="modulepreload" href="js/blocks/notes.js" />
 		<link rel="modulepreload" href="js/blocks/unsplash.js" />
 		<link rel="modulepreload" href="js/blocks/about-modal.js" />
+		<link rel="modulepreload" href="js/dialog.js" />
 		<link rel="modulepreload" href="js/blocks/language-switch.js" />
 		<title>Todo Tab App</title>
 	</head>
@@ -474,14 +475,10 @@
 				>
 			</p>
 			<p>
-				<a
-					href="#"
-					id="aboutLink"
-					title="Learn more about how to use this app"
-					data-i18n="footer.about"
-					data-i18n-attr="title: footer.aboutTitle"
-					>📝 About this App💡</a
-				>
+				<button class="footer-about" id="about_open" type="button">
+					<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+					<span data-i18n="footer.about">About</span>
+				</button>
 			</p>
 			<div class="footer-end">
 				<div
@@ -515,77 +512,117 @@
 					></a>
 				</div>
 			</div>
-
-			<div id="aboutModal" class="modal">
-				<div class="modal-content">
-					<span id="closeModal" class="modal-close">&times;</span>
-					<div class="modal-text" data-lang="en">
-						<p>
-							Welcome to the <strong>Todo Tab App</strong>! Effortlessly manage
-							tasks with this 'New Tab' page. Keep track of your to-do list,
-							cultivate daily habits, and maintain organized thoughts in the notes
-							section.
-						</p>
-						<p>Key features include:</p>
-						<ul>
-							<li>
-								An editable name, allowing you to personalize your experience.
-							</li>
-							<li>
-								Local storage for persistent data, ensuring your settings and
-								tasks are saved between sessions.
-							</li>
-							<li>A daily quote to inspire and motivate you.</li>
-							<li>
-								Automatic refresh of a new image from Unsplash, providing visual
-								inspiration.
-							</li>
-						</ul>
-						<p>
-							Stay productive, stay organized, and make the most of every day
-							with the <strong>Todo Tab App</strong>!
-						</p>
-					</div>
-					<div class="modal-text" data-lang="fr" hidden>
-						<p>
-							Bienvenue sur la <strong>Todo Tab App</strong>&nbsp;! Gère tes
-							tâches sans effort avec cette page «&nbsp;Nouvel onglet&nbsp;».
-							Suis ta liste de choses à faire, cultive tes habitudes
-							quotidiennes et garde tes idées en ordre dans les notes.
-						</p>
-						<p>Ses fonctionnalités principales&nbsp;:</p>
-						<ul>
-							<li>Un prénom modifiable, pour personnaliser ton expérience.</li>
-							<li>
-								Un stockage local des données&nbsp;: tes réglages et tes tâches
-								sont conservés d’une session à l’autre.
-							</li>
-							<li>Une citation du jour pour t’inspirer et te motiver.</li>
-							<li>
-								Une nouvelle image Unsplash à chaque ouverture, pour
-								l’inspiration visuelle.
-							</li>
-						</ul>
-						<p>
-							Gagne en efficacité, garde le cap et profite de chaque journée
-							avec la <strong>Todo Tab App</strong>&nbsp;!
-						</p>
-					</div>
-
-					<button id="modalOkButton" class="modal-button">OK</button>
-					<small data-lang="en"
-						>Please note that your data is stored locally in the browser of the
-						device you are currently using. It won't be accessible on another
-						device.</small
-					>
-					<small data-lang="fr" hidden
-						>Tes données sont enregistrées localement dans le navigateur de
-						l’appareil que tu utilises&nbsp;: elles ne seront pas accessibles
-						sur un autre appareil.</small
-					>
-				</div>
-			</div>
 		</footer>
+
+		<dialog class="dialog about-dialog" id="about_dialog" aria-labelledby="about_title">
+			<form method="dialog">
+				<button
+					class="dialog-close"
+					title="Close"
+					aria-label="Close"
+					data-i18n-attr="title: about.close, aria-label: about.close"
+				>
+					<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+				</button>
+				<h2 class="dialog-title" id="about_title" data-i18n="about.title">About Todo Tab App</h2>
+				<div class="about-text" data-lang="en">
+					<p>
+						A dashboard you can show in every new window or new tab of your browser, to organize
+						your day:
+					</p>
+					<ul>
+						<li>your tasks, daily habits and notes;</li>
+						<li>a quote and an image of the day, on the themes you choose;</li>
+						<li>shortcuts to your favorite sites;</li>
+						<li>in English or French;</li>
+						<li>up to date in all your open tabs.</li>
+					</ul>
+				</div>
+				<div class="about-text" data-lang="fr" hidden>
+					<p>
+						Un tableau de bord que tu peux afficher dans chaque nouvelle fenêtre ou nouvel onglet de
+						ton navigateur, pour organiser ta journée&nbsp;:
+					</p>
+					<ul>
+						<li>tes tâches, tes habitudes du jour et tes notes&nbsp;;</li>
+						<li>une citation et une image du jour, sur les thèmes de ton choix&nbsp;;</li>
+						<li>des raccourcis vers tes sites préférés&nbsp;;</li>
+						<li>en français ou en anglais&nbsp;;</li>
+						<li>à jour dans tous tes onglets ouverts.</li>
+					</ul>
+				</div>
+				<!-- Browsers open a chosen address as the home page, not in new tabs:
+				     that takes an extension. -->
+				<section class="about-home" aria-labelledby="about_home_title">
+					<h3 id="about_home_title" data-i18n="about.homeTitle">Make it your home page</h3>
+					<p class="about-address">
+						<span data-i18n="about.address">Address:</span>
+						<code id="about_address"></code>
+						<button class="dialog-button about-copy" id="about_copy" type="button" data-i18n="about.copy">
+							Copy
+						</button>
+					</p>
+					<ul class="about-text" data-lang="en">
+						<li>
+							<strong>Home page and startup:</strong> follow the help of
+							<a href="https://support.google.com/chrome/answer/95314?hl=en" target="_blank">Chrome</a>
+							or
+							<a href="https://support.mozilla.org/en-US/kb/how-to-set-the-home-page" target="_blank"
+								>Firefox</a
+							>.
+						</li>
+						<li>
+							<strong>Every new tab:</strong> browsers can't do it on their own. Install
+							<a
+								href="https://chromewebstore.google.com/detail/custom-new-tab/lfjnnkckddkopjfgmbcpdiolnmfobflj?hl=en"
+								target="_blank"
+								>Custom New Tab</a
+							>
+							for Chrome or
+							<a href="https://addons.mozilla.org/en-US/firefox/addon/new-tab-override/" target="_blank"
+								>New Tab Override</a
+							>
+							for Firefox, then paste the address in its settings.
+						</li>
+					</ul>
+					<ul class="about-text" data-lang="fr" hidden>
+						<li>
+							<strong>Page d’accueil et démarrage&nbsp;:</strong> suis l’aide de
+							<a href="https://support.google.com/chrome/answer/95314?hl=fr" target="_blank">Chrome</a>
+							ou de
+							<a href="https://support.mozilla.org/fr/kb/comment-definir-page-accueil" target="_blank"
+								>Firefox</a
+							>.
+						</li>
+						<li>
+							<strong>À chaque nouvel onglet&nbsp;:</strong> les navigateurs ne le font pas seuls.
+							Installe
+							<a
+								href="https://chromewebstore.google.com/detail/custom-new-tab/lfjnnkckddkopjfgmbcpdiolnmfobflj?hl=fr"
+								target="_blank"
+								>Custom New Tab</a
+							>
+							pour Chrome ou
+							<a href="https://addons.mozilla.org/fr/firefox/addon/new-tab-override/" target="_blank"
+								>New Tab Override</a
+							>
+							pour Firefox, puis colle l’adresse dans ses réglages.
+						</li>
+					</ul>
+				</section>
+				<p class="dialog-hint about-note" data-lang="en">
+					Your data is stored in this browser, on this device: you won't find it on
+					another device.
+				</p>
+				<p class="dialog-hint about-note" data-lang="fr" hidden>
+					Tes données sont enregistrées dans ce navigateur, sur cet appareil&nbsp;: tu
+					ne les retrouveras pas sur un autre appareil.
+				</p>
+				<div class="dialog-actions">
+					<button class="dialog-button dialog-button-main">OK</button>
+				</div>
+			</form>
+		</dialog>
 
 		<script type="module" src="js/main.js"></script>
 	</body>

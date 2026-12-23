@@ -155,11 +155,18 @@
 	},
 	"footer": {
 		"website": "Mon site (nouvel onglet)",
-		"about": "📝 À propos de l’app 💡",
-		"aboutTitle": "En savoir plus sur l’utilisation de l’app",
+		"about": "À propos",
 		"language": "Langue",
 		"spotify": "Playlist Deep Focus sur Spotify (nouvel onglet)",
 		"github": "Mon profil GitHub (nouvel onglet)",
 		"linkedin": "Mon profil LinkedIn (nouvel onglet)"
+	},
+	"about": {
+		"title": "À propos de Todo Tab App",
+		"close": "Fermer",
+		"homeTitle": "En faire ta page d’accueil",
+		"address": "Adresse\u00a0:",
+		"copy": "Copier",
+		"copied": "Copié\u00a0!"
 	}
 }
