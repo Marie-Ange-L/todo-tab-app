@@ -379,13 +379,24 @@
 					</button>
 					<button
 						type="button"
-						class="image-button image-next"
+						class="image-button image-arrow image-previous"
+						id="image_previous"
+						title="Previous image"
+						aria-label="Previous image"
+						aria-disabled="true"
+						data-i18n-attr="title: image.previous, aria-label: image.previous"
+					>
+						<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+					</button>
+					<button
+						type="button"
+						class="image-button image-arrow image-next"
 						id="image_next"
-						title="Another image"
-						aria-label="Another image"
+						title="Next image"
+						aria-label="Next image"
 						data-i18n-attr="title: image.next, aria-label: image.next"
 					>
-						<i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+						<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
 					</button>
 					<!-- The themes of the photos: Unsplash topics, by slug (their ids are in
 					     netlify/functions/unsplash.mjs). A draft, saved or dropped as a whole. -->
