@@ -4,7 +4,7 @@
 // reordered, added (7 at most) or deleted. The changes are saved, or dropped,
 // all together.
 
-import { load, save } from "../storage.js";
+import { load, save, onSavedElsewhere } from "../storage.js";
 import { t, onLanguageChange } from "../i18n.js";
 import { onDayChange } from "../clock.js";
 import { makeSortable } from "../sortable.js";
@@ -143,11 +143,23 @@ function updateProgress() {
 	messageEl.textContent = progressMessage(done, total);
 }
 
-function startNewDay() {
+// At midnight, or when the page shows again after it. Another tab may have
+// started the day already, and checked habits since: they are kept.
+async function checkNewDay() {
+	data = fromSaved(await load("tracker", null));
+	if (data.day !== today()) startNewDay();
+	else renderView();
+}
+
+function uncheckAll() {
 	data.day = today();
 	data.habits.forEach((habit) => {
 		habit.done = false;
 	});
+}
+
+function startNewDay() {
+	uncheckAll();
 	save("tracker", data);
 	renderView();
 }
@@ -381,7 +393,15 @@ export async function initTracker() {
 		}
 	});
 
-	onDayChange(startNewDay);
+	onDayChange(checkNewDay);
+	// Habits saved by another tab. Saved on another day, they show unchecked,
+	// but are not saved back: tabs must not overwrite each other. An open edit
+	// mode keeps its draft; saving it keeps the checks made meanwhile.
+	onSavedElsewhere("tracker", null, (saved) => {
+		data = fromSaved(saved);
+		if (data.day !== today()) uncheckAll();
+		renderView();
+	});
 	onLanguageChange(() => {
 		renderView();
 		limitEl.textContent = t("tracker.limit", { max: MAX_HABITS });

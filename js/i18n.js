@@ -11,7 +11,7 @@
 // before "!", "?" and ":" in French, and before the emoji of the tracker
 // labels so it never ends up alone on a line.
 
-import { load, save } from "./storage.js";
+import { load, save, onSavedElsewhere } from "./storage.js";
 import en from "../locales/en.json" with { type: "json" };
 import fr from "../locales/fr.json" with { type: "json" };
 
@@ -85,12 +85,19 @@ export async function initI18n() {
 	const saved = await load("language", null);
 	language = LANGUAGES.includes(saved) ? saved : detectLanguage();
 	translatePage();
+	// The language chosen in another tab.
+	onSavedElsewhere("language", null, showLanguage);
+}
+
+function showLanguage(newLanguage) {
+	if (!LANGUAGES.includes(newLanguage) || newLanguage === language) return;
+	language = newLanguage;
+	translatePage();
+	listeners.forEach((listener) => listener(language));
 }
 
 export async function setLanguage(newLanguage) {
 	if (!LANGUAGES.includes(newLanguage) || newLanguage === language) return;
-	language = newLanguage;
-	await save("language", language);
-	translatePage();
-	listeners.forEach((listener) => listener(language));
+	await save("language", newLanguage);
+	showLanguage(newLanguage);
 }

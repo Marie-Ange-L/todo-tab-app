@@ -1,8 +1,9 @@
 // Todo list: check a task, edit it in place, drag it to reorder, or delete it
 // (with a few seconds to undo). Done tasks go below the others, where they
-// can be cleared at once.
+// can be cleared at once. The list follows the changes made in the app's other
+// tabs.
 
-import { load, save } from "../storage.js";
+import { load, save, onSavedElsewhere } from "../storage.js";
 import { t, onLanguageChange } from "../i18n.js";
 import { makeSortable } from "../sortable.js";
 import { celebrate } from "../celebrate.js";
@@ -32,6 +33,10 @@ let todos = [];
 let deleted = null;
 let toastMessage = null; // [key, values], to translate it again
 let toastTimer = null;
+
+// A list saved by another tab while a task was being edited: shown once the
+// edit is over.
+let renderAfterEdit = false;
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const isDone = (item) => item.done;
@@ -186,7 +191,6 @@ function toggleItem(check) {
 function editItem(li) {
 	const item = itemOf(li);
 	const label = li.querySelector(".todo-text");
-	const editButton = li.querySelector(".todo-edit");
 
 	const editor = document.createElement("textarea");
 	editor.className = "todo-editor";
@@ -207,8 +211,11 @@ function editItem(li) {
 		if (finished) return;
 		finished = true;
 		const text = editor.value.replace(/\s+/g, " ").trim();
-		if (keep && text && text !== item.text) {
-			item.text = text;
+		// The task as saved now: another tab may have changed the list, or
+		// deleted the task, in the meantime.
+		const current = todos.find((task) => task.id === item.id);
+		if (keep && current && text && text !== current.text) {
+			current.text = text;
 			label.textContent = text;
 			labelButtons(li, text);
 			persist();
@@ -216,6 +223,10 @@ function editItem(li) {
 		li.classList.remove("is-editing");
 		label.hidden = false;
 		editor.remove();
+		if (renderAfterEdit) {
+			renderAfterEdit = false;
+			render();
+		}
 	};
 
 	editor.addEventListener("input", fit);
@@ -224,7 +235,7 @@ function editItem(li) {
 		if (event.isComposing || !["Enter", "Escape"].includes(event.key)) return;
 		event.preventDefault();
 		finish(event.key === "Enter");
-		editButton.focus();
+		(elementOf(item)?.querySelector(".todo-edit") ?? listBox).focus();
 	});
 
 	li.classList.add("is-editing");
@@ -310,6 +321,7 @@ function undo() {
 	hideToast();
 
 	for (const { item, index } of entries) {
+		if (todos.some((task) => task.id === item.id)) continue; // restored in another tab
 		todos.splice(Math.min(index, todos.length), 0, item);
 	}
 	// Tasks checked or unchecked in the meantime can leave a restored one in
@@ -322,6 +334,13 @@ function undo() {
 }
 
 // --------------------------------------------------------------------------
+
+// A list saved by another tab. No emoji pops for the tasks checked there.
+function showSavedElsewhere(list) {
+	todos = sortByState(sanitize(list));
+	if (listBox.querySelector(".todo-editor")) renderAfterEdit = true;
+	else render();
+}
 
 function addItem(event) {
 	event.preventDefault();
@@ -378,4 +397,5 @@ export async function initTodo() {
 		render();
 		if (!toast.hidden) toastText.textContent = t(...toastMessage);
 	});
+	onSavedElsewhere("todos", [], showSavedElsewhere);
 }
