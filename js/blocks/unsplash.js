@@ -1,58 +1,101 @@
-// Random Unsplash image, with its description and author.
+// Random Unsplash image, with its description and its credits.
 
 import { t, onLanguageChange } from "../i18n.js";
 
-const API_URL = "https://api.unsplash.com/photos/random/";
+const API_URL = "https://api.unsplash.com/photos/random";
 const ACCESS_KEY = "7r9FtuBLZzMDqHTSzzqyf6daGqHGxXfMwbyupzu-Geo";
 const KEYWORDS = ["art", "color", "graphic"];
+const UNSPLASH_URL = "https://unsplash.com/";
+const APP_NAME = "todo_tab_app"; // in the links to Unsplash, as its guidelines ask
 
+const linkEl = document.getElementById("image_link");
 const imageEl = document.getElementById("unsplashImage");
+const infoEl = document.getElementById("image_info");
 const titleEl = document.getElementById("imageTitle");
-const authorEl = document.getElementById("imageAuthor");
+const creditEl = document.getElementById("imageAuthor");
 
-let photo = null; // the image shown, kept to translate its credit
+let shown = null; // the photo on screen
 
-function capitalizeFirstLetter(string) {
-	return string.charAt(0).toUpperCase() + string.slice(1);
+const isWebUrl = (value) => typeof value === "string" && value.startsWith("https://");
+const isText = (value) => typeof value === "string" && value.trim() !== "";
+
+function withReferral(url) {
+	const link = new URL(url);
+	link.searchParams.set("utm_source", APP_NAME);
+	link.searchParams.set("utm_medium", "referral");
+	return link.href;
 }
 
-// "By: <author> on Unsplash", built without innerHTML: the author's name
-// comes from the API.
-function renderCredit() {
-	if (!photo) return;
+// What the card needs from a photo of the API, or null if something is missing.
+function fromApi(photo) {
+	const { urls, links, user } = photo ?? {};
+	if (![urls?.regular, links?.html, user?.links?.html].every(isWebUrl)) return null;
+	if (!isText(user.name)) return null;
+	// Many photos have no description.
+	const description = [photo.alt_description, photo.description].find(isText)?.trim();
+	return {
+		url: urls.regular,
+		description: description ? description.charAt(0).toUpperCase() + description.slice(1) : null,
+		author: user.name.trim(),
+		authorUrl: withReferral(user.links.html),
+		pageUrl: withReferral(links.html),
+	};
+}
+
+async function fetchPhoto() {
+	const params = new URLSearchParams({
+		client_id: ACCESS_KEY,
+		query: KEYWORDS[Math.floor(Math.random() * KEYWORDS.length)],
+		content_filter: "high",
+	});
+	const response = await fetch(`${API_URL}?${params}`);
+	if (!response.ok) throw new Error(`Unsplash answered ${response.status}`);
+	const photo = fromApi(await response.json());
+	if (!photo) throw new Error("Unsplash sent no usable photo");
+	return photo;
+}
+
+function createLink(text, href) {
 	const link = document.createElement("a");
-	link.href = photo.imageUrl;
+	link.href = href;
 	link.target = "_blank";
-	link.textContent = "Unsplash";
-	authorEl.replaceChildren(`${t("image.credit", { author: photo.author })} `, link);
+	link.textContent = text;
+	return link;
 }
 
-async function loadImage() {
+// "Photo by <author> on <Unsplash>", both linked, as Unsplash asks.
+function renderCredit() {
+	const links = {
+		author: [shown.author, shown.authorUrl],
+		unsplash: ["Unsplash", withReferral(UNSPLASH_URL)],
+	};
+	const parts = t("image.credit").split(/\{(\w+)\}/);
+	creditEl.replaceChildren(...parts.map((part, i) => (i % 2 ? createLink(...links[part]) : part)));
+}
+
+function renderTexts() {
+	imageEl.alt = shown.description ?? t("image.alt");
+	titleEl.textContent = shown.description ?? "";
+	titleEl.hidden = !shown.description;
+	renderCredit();
+}
+
+async function showRandomPhoto() {
 	try {
-		const keyword = KEYWORDS[Math.floor(Math.random() * KEYWORDS.length)];
-		const response = await fetch(
-			`${API_URL}?client_id=${ACCESS_KEY}&license=free&query=${keyword}`
-		);
-		if (!response.ok) {
-			throw new Error("Failed to fetch random image");
-		}
-		const data = await response.json();
-
-		const title = capitalizeFirstLetter(data.alt_description);
-		photo = { imageUrl: data.urls.regular, author: data.user.name };
-
-		imageEl.src = photo.imageUrl;
-		imageEl.alt = title;
-		titleEl.textContent = title;
-		renderCredit();
-		imageEl.parentElement.href = data.links.html;
+		shown = await fetchPhoto();
 	} catch (error) {
-		console.error("Error fetching random image:", error);
+		console.warn("Could not load a photo from Unsplash", error);
+		return;
 	}
+	imageEl.src = shown.url;
+	linkEl.href = shown.pageUrl;
+	renderTexts();
+	infoEl.hidden = false;
 }
 
 export function initUnsplash() {
-	imageEl.alt = t("image.alt");
-	onLanguageChange(renderCredit);
-	loadImage(); // not awaited: the page is shown without waiting for the network
+	onLanguageChange(() => {
+		if (shown) renderTexts();
+	});
+	showRandomPhoto(); // not awaited: the page is shown without waiting for the network
 }

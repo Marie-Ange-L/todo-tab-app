@@ -130,7 +130,7 @@
 	"image": {
 		"link": "View image on Unsplash (new tab)",
 		"alt": "Random Unsplash image",
-		"credit": "By: {author} on"
+		"credit": "Photo by {author} on {unsplash}"
 	},
 	"footer": {
 		"website": "My Website (new tab)",
