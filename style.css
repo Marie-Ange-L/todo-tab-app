@@ -1728,6 +1728,50 @@ footer .social-links a:is(:hover, :focus-visible) i {
 	padding-left: 20px;
 }
 
+.about-text a {
+	color: inherit;
+	text-underline-offset: 3px;
+}
+
+.about-text a:hover {
+	color: rgba(var(--text-color), 0.7);
+}
+
+.about-home h3 {
+	margin: 16px 0 8px;
+	font-size: 16px;
+}
+
+/* The address to copy, then the two ways to use it. */
+.about-address {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 8px;
+}
+
+.about-address code {
+	padding: 4px 8px;
+	border-radius: 6px;
+	background-color: rgba(var(--main-color), 0.6);
+	font-size: 14px;
+	overflow-wrap: anywhere;
+}
+
+.about-copy {
+	min-height: 30px;
+	padding: 0 12px;
+}
+
+.about-home .about-text {
+	margin: 0;
+}
+
+.about-home li + li {
+	margin-top: 6px;
+}
+
 .about-note {
 	margin: 12px 0 16px;
 	font-size: 13px;
