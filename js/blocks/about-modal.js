@@ -8,7 +8,7 @@ import { closeOnClickOutside } from "../dialog.js";
 
 const COPIED_FOR = 2000; // how long the button says the address was copied
 
-const aboutLink = document.getElementById("aboutLink");
+const openButton = document.getElementById("about_open");
 const dialog = document.getElementById("about_dialog");
 const addressEl = document.getElementById("about_address");
 const copyButton = document.getElementById("about_copy");
@@ -38,10 +38,7 @@ async function copyAddress() {
 export function initAboutModal() {
 	// This page's address, wherever the app is served from.
 	addressEl.textContent = location.origin + location.pathname;
-	aboutLink.addEventListener("click", (event) => {
-		event.preventDefault();
-		dialog.showModal();
-	});
+	openButton.addEventListener("click", () => dialog.showModal());
 	copyButton.addEventListener("click", copyAddress);
 	closeOnClickOutside(dialog);
 }

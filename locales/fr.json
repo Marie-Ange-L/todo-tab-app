@@ -155,8 +155,7 @@
 	},
 	"footer": {
 		"website": "Mon site (nouvel onglet)",
-		"about": "📝 À propos de l’app 💡",
-		"aboutTitle": "En savoir plus sur l’utilisation de l’app",
+		"about": "À propos",
 		"language": "Langue",
 		"spotify": "Playlist Deep Focus sur Spotify (nouvel onglet)",
 		"github": "Mon profil GitHub (nouvel onglet)",
