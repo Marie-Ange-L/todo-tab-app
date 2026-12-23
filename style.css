@@ -1020,8 +1020,8 @@ h2 {
    so the card grows with the notes. On desktop the card height is fixed, and
    the notes scroll inside it. */
 .notes-text {
-	--notes-line: 18px;
-	--notes-padding: 5px;
+	--notes-line: 22px;
+	--notes-padding: 14px;
 	flex: 1;
 	display: grid;
 	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -1045,6 +1045,11 @@ h2 {
 
 .notes-container textarea {
 	border-radius: 2px;
+	/* Notebook lines, which scroll with the text and stop at the padding. */
+	background:
+		linear-gradient(transparent calc(var(--notes-line) - 1px), rgba(var(--notes-color), 0.2) 0)
+			0 -2px / 100% var(--notes-line) local content-box,
+		#fff;
 	color: inherit;
 	resize: none;
 }
