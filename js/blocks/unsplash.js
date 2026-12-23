@@ -1,5 +1,5 @@
-// Image of the day from Unsplash, the same in every tab, with a button for
-// the next one. Photos come 30 at a time, so a new day or a click rarely
+// Image of the day from Unsplash, the same in every tab, with arrows to go
+// back and forth. Photos come 30 at a time, so a new day or a click rarely
 // costs a request for a batch: the requests an hour of the API key (50 in
 // demo mode, 1000 in production) are shared by every visitor of the site.
 // If no photo can be shown (no network, no request left), the card shows an
@@ -12,7 +12,7 @@ import { t, onLanguageChange } from "../i18n.js";
 import { onDayChange } from "../clock.js";
 
 const API_URL = "/api/unsplash"; // netlify/functions/unsplash.mjs
-const REQUEST_INTERVAL = 60_000; // at most one request a minute, however often the button is clicked
+const REQUEST_INTERVAL = 60_000; // at most one request a minute, however often → is clicked
 const UNSPLASH_URL = "https://unsplash.com/";
 const APP_NAME = "todo_tab_app"; // in the links to Unsplash, as its guidelines ask
 
@@ -22,6 +22,7 @@ let imageEl = document.getElementById("unsplashImage"); // replaced by each new 
 const infoEl = document.getElementById("image_info");
 const titleEl = document.getElementById("imageTitle");
 const creditEl = document.getElementById("imageAuthor");
+const previousButton = document.getElementById("image_previous");
 const nextButton = document.getElementById("image_next");
 const editButton = document.getElementById("image_edit");
 const themesForm = document.getElementById("image_themes");
@@ -36,11 +37,13 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const THEMES = themeInputs.map((input) => input.value); // in their order on the card
 const DEFAULT_THEMES = ["3d-renders", "experimental", "textures-patterns"]; // also in the function
 
-// { day, photos: [{ url, description, author, authorUrl, pageUrl, downloadUrl }], index, fetchedAt }:
-// the last batch, and the photo of the day in it. Saved so that every tab
-// shows the same photo.
+// { day, photos: [{ url, description, author, authorUrl, pageUrl, downloadUrl }], index, seen, fetchedAt }:
+// the last batch, the photo of the day in it, and the furthest photo of the
+// batch shown so far (the batch can start over, and ← goes back).
+// Saved so that every tab shows the same photo.
 let state = null;
 let shown = null; // the photo on screen
+let changing = false; // while the photo an arrow asked for loads
 let requestedAt = 0; // the last request of this tab, even one that failed
 let themes = DEFAULT_THEMES; // saved apart from the photos, in the order of THEMES
 let savingThemes = false; // while the photos on new themes load
@@ -87,11 +90,14 @@ function fromSaved(saved) {
 			downloadUrl: isWebUrl(photo.downloadUrl) ? photo.downloadUrl : null,
 		}));
 	if (!photos.length) return null;
-	const { index } = saved;
+	const isIndex = (value) => Number.isInteger(value) && value >= 0 && value < photos.length;
+	const index = isIndex(saved.index) ? saved.index : 0;
 	return {
 		day: saved.day,
 		photos,
-		index: Number.isInteger(index) && index >= 0 && index < photos.length ? index : 0,
+		index,
+		// Saved without seen, by an older version: the photos up to the photo of the day were shown.
+		seen: isIndex(saved.seen) && saved.seen >= index ? saved.seen : index,
 		fetchedAt: Number(saved.fetchedAt) || 0,
 	};
 }
@@ -189,37 +195,55 @@ function showIllustrationIfEmpty() {
 /* Choosing the photo
    ========================================================================== */
 
-// Moves to the next photo of the batch and saves it as the photo of the day
-// (only the tab that chooses it tells Unsplash). Past the end of the batch
-// comes a new one, unless a request was made less than a minute ago or
-// fails: then the batch starts over.
+// ← only goes back within the batch: there is nothing before its first photo.
+function updateArrows() {
+	previousButton.setAttribute("aria-disabled", !(state?.index > 0));
+}
+
+// Saves the photo of the day, for every tab. The first time a photo of the
+// batch shows, the tab that chose it tells Unsplash.
+function choose(next) {
+	state = { ...next, day: today(), seen: Math.max(next.seen, next.index) };
+	save("image", state);
+	if (state.index > next.seen) trackDownload(state.photos[state.index]);
+	updateArrows();
+}
+
+// A new batch, none of it shown yet.
+const newBatch = (photos, fetchedAt) => ({ photos, index: 0, seen: -1, fetchedAt });
+
+// Moves to the next photo of the batch. Past the end of the batch comes a new
+// one, unless a request was made less than a minute ago or fails: then the
+// batch starts over.
 async function nextPhoto() {
 	const next = (state?.index ?? -1) + 1;
 	const lastRequest = Math.max(state?.fetchedAt ?? 0, requestedAt);
 	if (state && next < state.photos.length) {
-		state = { ...state, day: today(), index: next };
+		choose({ ...state, index: next });
 	} else if (Date.now() - lastRequest < REQUEST_INTERVAL) {
-		if (!state) return; // nothing to show
-		state = { ...state, day: today(), index: 0 };
+		if (state) choose({ ...state, index: 0 }); // else nothing to show
 	} else {
 		requestedAt = Date.now();
 		try {
-			state = { day: today(), photos: await fetchPhotos(themes), index: 0, fetchedAt: requestedAt };
+			choose(newBatch(await fetchPhotos(themes), requestedAt));
 		} catch (error) {
 			console.warn("Could not load photos from Unsplash", error);
-			if (!state) return;
 			// The other tabs wait a minute too before they try again.
-			state = { ...state, day: today(), index: 0, fetchedAt: requestedAt };
+			if (state) choose({ ...state, index: 0, fetchedAt: requestedAt });
 		}
 	}
-	save("image", state);
-	trackDownload(state.photos[state.index]);
+}
+
+// Back to the photo before in the batch: no request.
+function previousPhoto() {
+	if (state?.index > 0) choose({ ...state, index: state.index - 1 });
 }
 
 // The saved photo, if it is today's (another tab may have chosen it already),
 // or else the next one.
 async function showTodaysPhoto(saved) {
 	state = fromSaved(saved);
+	updateArrows();
 	if (state?.day !== today()) {
 		showPhoto(); // the last one, until today's is chosen
 		await nextPhoto();
@@ -228,18 +252,24 @@ async function showTodaysPhoto(saved) {
 	showIllustrationIfEmpty();
 }
 
-async function showNextPhoto() {
+// A click on an arrow: the arrow nudges that way, and the photo fades in once
+// loaded. Clicks meanwhile are ignored; the buttons stay enabled, so that the
+// focus stays on them.
+async function changePhoto(button, choosePhoto, shift) {
+	if (changing || button.getAttribute("aria-disabled") === "true") return;
+	changing = true;
+	card.setAttribute("aria-busy", "true");
 	if (!reducedMotion.matches) {
-		nextButton.firstElementChild.animate([{ rotate: "0turn" }, { rotate: "1turn" }], {
-			duration: 500,
+		button.firstElementChild.animate([{ translate: "0" }, { translate: `${shift}px` }, { translate: "0" }], {
+			duration: 300,
 			easing: "ease-in-out",
 		});
 	}
-	nextButton.disabled = true;
-	await nextPhoto();
+	await choosePhoto();
 	await showPhoto();
 	showIllustrationIfEmpty();
-	nextButton.disabled = false;
+	card.setAttribute("aria-busy", "false");
+	changing = false;
 }
 
 /* Themes
@@ -248,7 +278,7 @@ async function showNextPhoto() {
 function setEditing(editing) {
 	themesForm.hidden = !editing;
 	// What the panel covers can't be reached meanwhile.
-	for (const element of [linkEl, infoEl, editButton, nextButton]) element.inert = editing;
+	for (const element of [linkEl, infoEl, editButton, previousButton, nextButton]) element.inert = editing;
 }
 
 // A change also hides the message of a failed save.
@@ -305,9 +335,7 @@ async function saveThemes() {
 	}
 	themes = chosen;
 	save("image-themes", themes);
-	state = { day: today(), photos, index: 0, fetchedAt: requestedAt };
-	save("image", state);
-	trackDownload(photos[0]);
+	choose(newBatch(photos, requestedAt));
 	await loadImage(photos[0]);
 	setSavingThemes(false);
 	closeThemes();
@@ -320,7 +348,8 @@ export async function initUnsplash() {
 	// Not awaited: the page is shown without waiting for the network.
 	showTodaysPhoto(await load("image", null));
 
-	nextButton.addEventListener("click", showNextPhoto);
+	previousButton.addEventListener("click", () => changePhoto(previousButton, previousPhoto, -3));
+	nextButton.addEventListener("click", () => changePhoto(nextButton, nextPhoto, 3));
 	editButton.addEventListener("click", openThemes);
 	cancelThemesButton.addEventListener("click", closeThemes);
 	themesForm.addEventListener("change", updateThemesHint);
@@ -339,6 +368,7 @@ export async function initUnsplash() {
 		const other = fromSaved(saved);
 		if (other?.day !== today()) return;
 		state = other;
+		updateArrows();
 		showPhoto().then(showIllustrationIfEmpty);
 	});
 	// The themes chosen in another tab, never saved back; an open panel keeps
