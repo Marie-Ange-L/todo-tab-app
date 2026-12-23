@@ -1016,7 +1016,9 @@ h2 {
 }
 
 /* The field and its view (see js/blocks/notes.js) share one grid cell and lay
-   out their text the same way. The field sets the height and scrolls. */
+   out their text the same way. Below 1200px, the view's text sets the height,
+   so the card grows with the notes. On desktop the card height is fixed, and
+   the notes scroll inside it. */
 .notes-text {
 	--notes-line: 18px;
 	--notes-padding: 5px;
@@ -1045,7 +1047,6 @@ h2 {
 	border-radius: 2px;
 	color: inherit;
 	resize: none;
-	overflow-y: auto;
 }
 
 .notes-container textarea::placeholder {
@@ -1071,7 +1072,6 @@ h2 {
 .notes-view {
 	padding-right: calc(var(--notes-padding) + var(--notes-scrollbar, 0px));
 	pointer-events: none;
-	contain: size;
 }
 
 .notes-view a {
@@ -1594,6 +1594,10 @@ footer .social-links a:is(:hover, :focus-visible) i {
 	/* Tight habits: the card spreads them over its height (see .daily-list). */
 	.habit {
 		padding-block: 1px;
+	}
+
+	.notes-container textarea {
+		overflow-y: auto;
 	}
 
 	/* The second row follows the viewport height (minus ~380px for the header,
