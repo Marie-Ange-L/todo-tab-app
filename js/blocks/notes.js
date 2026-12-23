@@ -51,7 +51,7 @@ function render() {
 		start = match.index + address.length;
 	}
 	// The extra character keeps a last empty line, as the field does.
-	view.replaceChildren(...nodes, text.slice(start), "​");
+	view.replaceChildren(...nodes, text.slice(start), "\u200b");
 	fitView();
 }
 
