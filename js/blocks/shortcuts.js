@@ -1,7 +1,7 @@
 // Header shortcuts: 4 links with a Font Awesome icon. The pencil (or an empty
 // slot) opens a dialog to change their name, address and icon.
 
-import { load, save } from "../storage.js";
+import { load, save, onSavedElsewhere } from "../storage.js";
 import { t, translate, onLanguageChange } from "../i18n.js";
 import { ICONS, DEFAULT_ICON, guessIcon } from "./shortcut-icons.js";
 
@@ -236,9 +236,11 @@ function closePicker() {
 /* Init
    ========================================================================== */
 
+// Saved shortcuts, or null for the default ones.
+const fromSaved = (saved) => (Array.isArray(saved) && saved.length === SLOTS ? saved : null);
+
 export async function initShortcuts() {
-	const saved = await load("shortcuts", null);
-	shortcuts = Array.isArray(saved) && saved.length === SLOTS ? saved : null;
+	shortcuts = fromSaved(await load("shortcuts", null));
 	renderGrid();
 	createRows();
 	buildPicker();
@@ -294,5 +296,12 @@ export async function initShortcuts() {
 	onLanguageChange(() => {
 		renderGrid();
 		labelRows();
+	});
+
+	// Shortcuts saved by another tab. An open dialog keeps its draft: saving it
+	// is the latest choice.
+	onSavedElsewhere("shortcuts", null, (saved) => {
+		shortcuts = fromSaved(saved);
+		renderGrid();
 	});
 }
